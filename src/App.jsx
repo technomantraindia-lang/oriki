@@ -15,6 +15,7 @@ import TestimonialsSection from './components/TestimonialsSection';
 import NewsletterAndStores from './components/NewsletterAndStores';
 import ProductDetailPage from './components/ProductDetailPage';
 import CartPage from './components/CartPage';
+import AuthPage from './components/AuthPage';
 import Footer from './components/Footer';
 import FlyToBagLayer, { AddedToBagToast } from './components/FlyToBagLayer';
 import {
@@ -29,6 +30,7 @@ import { PRODUCTS } from './data/catalog';
 export default function App() {
   const [activeFilter, setActiveFilter] = useState('All');
   const [cartPageOpen, setCartPageOpen] = useState(() => window.location.hash === '#cart');
+  const [authPageOpen, setAuthPageOpen] = useState(() => window.location.hash === '#account');
   const [selectedProduct, setSelectedProduct] = useState(() => {
     const hash = window.location.hash;
     if (hash.startsWith('#product/')) {
@@ -83,29 +85,47 @@ export default function App() {
     restDelta: 0.001,
   });
 
-  // Sync browser Back/Forward with #product/<id> & #cart
+  // Sync browser Back/Forward with #product/<id>, #cart & #account
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash;
-      if (hash === '#cart') {
+      if (hash === '#account') {
+        setAuthPageOpen(true);
+        setCartPageOpen(false);
+        setSelectedProduct(null);
+      } else if (hash === '#cart') {
         setCartPageOpen(true);
+        setAuthPageOpen(false);
         setSelectedProduct(null);
       } else if (hash.startsWith('#product/')) {
         const id = hash.replace('#product/', '');
         setSelectedProduct(PRODUCTS.find((p) => p.id === id) || null);
         setCartPageOpen(false);
+        setAuthPageOpen(false);
       } else {
         setSelectedProduct(null);
         setCartPageOpen(false);
+        setAuthPageOpen(false);
       }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  const openAuthPage = useCallback(() => {
+    setCartOpen(false);
+    setWishlistOpen(false);
+    setSelectedProduct(null);
+    setCartPageOpen(false);
+    setAuthPageOpen(true);
+    window.location.hash = 'account';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const openCartPage = useCallback(() => {
     setCartOpen(false);
     setSelectedProduct(null);
+    setAuthPageOpen(false);
     setCartPageOpen(true);
     window.location.hash = 'cart';
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -113,6 +133,7 @@ export default function App() {
 
   const openProductDetail = useCallback((product) => {
     setCartPageOpen(false);
+    setAuthPageOpen(false);
     setSelectedProduct(product);
     window.location.hash = `product/${product.id}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -121,7 +142,12 @@ export default function App() {
   const closeToHome = useCallback(() => {
     setSelectedProduct(null);
     setCartPageOpen(false);
-    if (window.location.hash.startsWith('#product/') || window.location.hash === '#cart') {
+    setAuthPageOpen(false);
+    if (
+      window.location.hash.startsWith('#product/') ||
+      window.location.hash === '#cart' ||
+      window.location.hash === '#account'
+    ) {
       window.history.pushState(null, '', window.location.pathname);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -238,6 +264,24 @@ export default function App() {
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
+  if (authPageOpen) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AuthPage
+          user={user}
+          onAuthSuccess={handleAuthSuccess}
+          onLogout={handleLogout}
+          onBack={closeToHome}
+          onOpenWishlist={() => {
+            closeToHome();
+            setWishlistOpen(true);
+          }}
+          onOpenCart={openCartPage}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-white text-[#231714]">
@@ -265,7 +309,7 @@ export default function App() {
           onOpenCart={() => setCartOpen(true)}
           onOpenWishlist={() => setWishlistOpen(true)}
           onOpenStores={() => setStoreOpen(true)}
-          onOpenAccount={() => setAccountOpen(true)}
+          onOpenAccount={openAuthPage}
           isSignedIn={Boolean(user)}
         />
 
