@@ -99,7 +99,7 @@ export default function AuthPage({
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#190609] flex flex-col items-center justify-center px-4 sm:px-8 py-8 overflow-hidden">
+    <div className="relative min-h-screen w-full bg-[#190609] flex flex-col items-center justify-start lg:justify-center px-3.5 sm:px-8 pt-5 pb-8 sm:py-8 overflow-x-hidden">
       {/* Rich Blurred Ambient Palace Backdrop */}
       <img
         src={heroImage}
@@ -130,8 +130,8 @@ export default function AuthPage({
           <span>Back to store</span>
         </button>
 
-        <span className="hidden sm:inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.26em] uppercase text-[#EED69C]">
-          <Sparkles className="w-3.5 h-3.5 text-[#E5C175]" />
+        <span className="inline-flex items-center gap-1.5 sm:gap-2 text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.2em] sm:tracking-[0.26em] uppercase text-[#EED69C]">
+          <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E5C175]" />
           <span>Oriki Inner Circle</span>
         </span>
       </div>
@@ -141,15 +141,32 @@ export default function AuthPage({
         initial={{ opacity: 0, y: 18, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-[1220px] rounded-[28px] bg-gradient-to-b from-white to-[#FAF4EC] border border-[#E5C98E]/50 shadow-[0_36px_96px_rgba(0,0,0,0.58)] grid grid-cols-1 lg:grid-cols-12"
+        className="relative z-10 w-full max-w-[1220px] rounded-[24px] sm:rounded-[28px] bg-gradient-to-b from-white to-[#FAF4EC] border border-[#E5C98E]/50 shadow-[0_36px_96px_rgba(0,0,0,0.58)] grid grid-cols-1 lg:grid-cols-12"
       >
         {/* Top Glowing Gold Rim Streak (matches our CTA banner aesthetic!) */}
         <div className="pointer-events-none absolute -top-[1px] left-[22%] w-[28%] h-[2px] z-30 bg-gradient-to-r from-transparent via-[#F6E4B0] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
         {/* Bottom Glowing Gold Rim Streak */}
         <div className="pointer-events-none absolute -bottom-[1px] right-[20%] w-[28%] h-[2px] z-30 bg-gradient-to-r from-transparent via-[#F6E4B0] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
 
+        {/* MOBILE-ONLY Matted Top Editorial Portrait Banner */}
+        <div className="lg:hidden p-2.5 pb-0">
+          <div className="relative w-full h-[155px] sm:h-[200px] rounded-[18px] overflow-hidden bg-[#26090C]">
+            <img
+              src={heroImage}
+              alt="Oriki bridal couture editorial portrait"
+              className="w-full h-full object-cover object-[42%_14%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#2C070D]/85 via-[#2C070D]/15 to-transparent" />
+            <div className="pointer-events-none absolute inset-2.5 rounded-[12px] border border-[#F5E4BE]/30" />
+
+            <p className="font-serif italic text-[22px] sm:text-[26px] text-[#FCF4E8] leading-[1.06] absolute bottom-4 left-5 drop-shadow-[0_3px_12px_rgba(0,0,0,0.45)]">
+              Make every moment yours.
+            </p>
+          </div>
+        </div>
+
         {/* LEFT HALF: Crisp Spacious Form (5 cols) */}
-        <div className="relative lg:col-span-5 px-7 sm:px-11 py-8 sm:py-10 flex flex-col justify-center">
+        <div className="relative lg:col-span-5 px-5 sm:px-11 pt-5 pb-6 sm:py-10 flex flex-col justify-center">
           {/* Subtle Gold Vertical Seam Divider on Desktop */}
           <div className="hidden lg:block pointer-events-none absolute right-0 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-[#D8BC84]/60 to-transparent" />
 
@@ -171,7 +188,7 @@ export default function AuthPage({
               </>
             ) : (
               <>
-                <h1 className="font-serif text-[34px] sm:text-[38px] font-bold text-[#4E0F1B] leading-[1.06] mt-2">
+                <h1 className="font-serif text-[30px] sm:text-[38px] font-bold text-[#4E0F1B] leading-[1.06] mt-2 whitespace-nowrap">
                   {mode === 'signup' ? 'Create your account' : 'Welcome back'}
                 </h1>
                 <p className="text-[13px] text-[#7A665E] mt-1">
@@ -390,7 +407,7 @@ export default function AuthPage({
               </AnimatePresence>
 
               {/* Compact Member Perks Row */}
-              <div className="mt-5 pt-4 border-t border-[#ECE2D4] grid grid-cols-3 gap-2 text-center">
+              <div className="mt-5 pt-4 border-t border-[#ECE2D4] grid grid-cols-3 divide-x divide-[#EAE0D2] text-center">
                 {[
                   { Icon: Gift, label: '₹1,500 Off' },
                   { Icon: Sparkles, label: 'Early Access' },
@@ -398,9 +415,11 @@ export default function AuthPage({
                 ].map(({ Icon, label }) => (
                   <div
                     key={label}
-                    className="flex items-center justify-center gap-1 text-[10.5px] font-medium text-[#6F5C54]"
+                    className="flex flex-col sm:flex-row items-center justify-center gap-1.5 px-1.5 text-[10px] sm:text-[10.5px] font-medium text-[#5E4A41] whitespace-nowrap"
                   >
-                    <Icon className="w-3 h-3 text-[#C89B54] shrink-0" />
+                    <span className="w-6 h-6 sm:w-auto sm:h-auto rounded-full sm:rounded-none bg-[#C89B54]/10 sm:bg-transparent flex items-center justify-center shrink-0">
+                      <Icon className="w-3.5 h-3.5 sm:w-3.5 sm:h-3.5 text-[#B4843C]" strokeWidth={1.8} />
+                    </span>
                     <span>{label}</span>
                   </div>
                 ))}
@@ -421,14 +440,6 @@ export default function AuthPage({
 
             {/* Delicate Inset Antique-Gold Frame */}
             <div className="pointer-events-none absolute inset-4 rounded-[14px] border border-[#F5E4BE]/32" />
-
-            {/* Top-Right Badge */}
-            <div className="absolute top-7 right-7 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1C070A]/60 backdrop-blur-xs border border-[#DFBD80]/38">
-              <Sparkles className="w-3 h-3 text-[#E5C175]" />
-              <span className="text-[9.5px] font-medium tracking-[0.22em] uppercase text-[#F5E4BE]">
-                Oriki Couture
-              </span>
-            </div>
 
             {/* Bottom Quote + Trust Strip */}
             <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between gap-4">

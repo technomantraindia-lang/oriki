@@ -104,15 +104,15 @@ function FiligreeSphere({ className = '' }) {
 
 export default function NewsletterAndStores({ onOpenStores }) {
   return (
-    <section id="stores" className="pt-8 pb-16 sm:pt-10 sm:pb-24 bg-[#FAF6F0]">
-      <div className="max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-14">
+    <section id="stores" className="pt-6 pb-12 sm:pt-10 sm:pb-24 bg-[#FAF6F0]">
+      <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-14">
         {/* Luxury Outer Banner — Exact Reference Architecture in Oriki Maroon & Gold Theme */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-gradient-to-br from-[#190709] via-[#3A0D14] to-[#160608] border border-[#C89B54]/28 px-4 sm:px-7 lg:px-10 py-9 sm:py-11 shadow-[0_24px_60px_rgba(26,7,9,0.28)]"
+          className="relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-gradient-to-br from-[#190709] via-[#3A0D14] to-[#160608] border border-[#C89B54]/28 px-3.5 sm:px-7 lg:px-10 py-5 sm:py-11 shadow-[0_24px_60px_rgba(26,7,9,0.28)]"
         >
           {/* Ambient radial maroon-gold glows */}
           <div className="pointer-events-none absolute -left-24 -top-24 w-96 h-96 rounded-full bg-[#7A1D2B]/30 blur-3xl" />
@@ -122,39 +122,39 @@ export default function NewsletterAndStores({ onOpenStores }) {
           <div className="pointer-events-none absolute -left-10 top-10 w-[34%] h-[1px] -rotate-[12deg] bg-gradient-to-r from-transparent via-[#EED69C]/45 to-transparent" />
           <div className="pointer-events-none absolute -right-10 bottom-8 w-[82%] h-[1px] -rotate-[2.5deg] bg-gradient-to-r from-transparent via-[#E6BC63]/55 to-[#F5E1A8]/80" />
 
-          {/* Right Peeking Heritage Gold Filigree Sphere */}
-          <FiligreeSphere className="pointer-events-none hidden md:block absolute -right-14 top-1/2 -translate-y-1/2 w-[260px] lg:w-[300px] h-[260px] lg:h-[300px] opacity-95" />
+          {/* Right Peeking Heritage Gold Filigree Sphere (subtle on mobile too!) */}
+          <FiligreeSphere className="pointer-events-none absolute -right-14 -top-12 w-[190px] h-[190px] opacity-45 md:top-1/2 md:bottom-auto md:-translate-y-1/2 md:w-[260px] lg:w-[300px] md:h-[260px] lg:h-[300px] md:opacity-95" />
 
           {/* Centered Frosted Inner Capsule Box — Wider Balanced Fit */}
-          <div className="relative z-10 w-full max-w-[1520px] mx-auto rounded-[24px] sm:rounded-[30px] bg-[#1F080B]/78 backdrop-blur-md border border-[#DFBD80]/22 px-6 sm:px-10 lg:px-14 py-7 sm:py-9 shadow-[0_18px_40px_rgba(0,0,0,0.34)]">
+          <div className="relative z-10 w-full max-w-[1520px] mx-auto rounded-[20px] sm:rounded-[30px] bg-[#1F080B]/78 backdrop-blur-md border border-[#DFBD80]/22 px-5 sm:px-10 lg:px-14 py-7 sm:py-9 shadow-[0_18px_40px_rgba(0,0,0,0.34)]">
             {/* Top-Right Glowing Gold Edge Streak */}
-            <div className="pointer-events-none absolute -top-[1px] left-[44%] w-[26%] h-[2px] bg-gradient-to-r from-transparent via-[#F5E1A8] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
+            <div className="pointer-events-none absolute -top-[1px] left-[28%] sm:left-[44%] w-[44%] sm:w-[26%] h-[2px] bg-gradient-to-r from-transparent via-[#F5E1A8] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
             {/* Bottom-Left Glowing Gold Edge Streak */}
-            <div className="pointer-events-none absolute -bottom-[1px] left-[12%] w-[28%] h-[2px] bg-gradient-to-r from-transparent via-[#F5E1A8] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
+            <div className="pointer-events-none absolute -bottom-[1px] left-[28%] sm:left-[12%] w-[44%] sm:w-[28%] h-[2px] bg-gradient-to-r from-transparent via-[#F5E1A8] to-transparent shadow-[0_0_16px_2px_rgba(230,188,99,0.75)]" />
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-7 lg:gap-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
               {/* Left: Icon Box + Eyebrow + Headline + Subtitle */}
-              <div className="flex items-start sm:items-center gap-5 sm:gap-6 flex-1 min-w-0">
+              <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-6 flex-1 min-w-0 text-center sm:text-left">
                 {/* Gold-Bordered Rounded Square Icon Emblem */}
-                <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-[#180608] border border-[#DFBD80]/30 items-center justify-center shrink-0 shadow-inner">
-                  <Sparkles className="w-6 h-6 text-[#E6BC63]" strokeWidth={1.6} />
+                <div className="flex w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#180608] border border-[#DFBD80]/30 items-center justify-center shrink-0 shadow-inner">
+                  <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#E6BC63]" strokeWidth={1.6} />
                 </div>
 
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-2.5 mb-2">
-                    <span className="w-6 h-[1px] bg-[#DFBD80]/60" />
-                    <span className="text-[10.5px] font-semibold tracking-[0.26em] uppercase text-[#E6C47E]">
+                <div className="min-w-0 w-full">
+                  <div className="inline-flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 mb-2">
+                    <span className="w-5 sm:w-6 h-[1px] bg-[#DFBD80]/60 shrink-0" />
+                    <span className="text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.2em] sm:tracking-[0.26em] uppercase text-[#E6C47E] whitespace-nowrap">
                       Partner With Oriki Atelier
                     </span>
-                    <span className="w-6 h-[1px] bg-[#DFBD80]/60" />
+                    <span className="w-5 sm:w-6 h-[1px] bg-[#DFBD80]/60 shrink-0" />
                   </div>
 
-                  <h3 className="font-serif text-[32px] sm:text-[42px] lg:text-[46px] font-semibold text-[#FCF4E8] leading-[1.06] tracking-[-0.01em]">
+                  <h3 className="font-serif text-[31px] sm:text-[42px] lg:text-[46px] font-semibold text-[#FCF4E8] leading-[1.06] tracking-[-0.01em]">
                     Let’s Style Your Dream{' '}
                     <span className="text-[#E6BC63]">Together</span>
                   </h3>
 
-                  <p className="text-[13.5px] sm:text-[14.5px] text-[#E4D3C0]/82 mt-2 max-w-[660px] leading-relaxed font-light">
+                  <p className="text-[13px] sm:text-[14.5px] text-[#E4D3C0]/82 mt-2.5 sm:mt-2 mx-auto sm:mx-0 max-w-[660px] leading-relaxed font-light">
                     Speak with our bridal stylists for custom zardozi sizing, saree drapes, and
                     complimentary private video appointments.
                   </p>
@@ -164,12 +164,12 @@ export default function NewsletterAndStores({ onOpenStores }) {
               {/* Subtle Vertical Divider (desktop) */}
               <div className="hidden lg:block w-[1px] h-16 bg-[#DFBD80]/20 shrink-0" />
 
-              {/* Right: Dual Pill Action Buttons */}
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3.5 shrink-0">
+              {/* Right: Dual Pill Action Buttons — Equal Full-Width on Mobile */}
+              <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center gap-3 sm:gap-3.5 shrink-0 w-full lg:w-auto">
                 <button
                   type="button"
                   onClick={onOpenStores}
-                  className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E3B75A] via-[#F2D58E] to-[#E3B75A] text-[#1D090B] text-[13.5px] font-semibold tracking-[0.02em] hover:brightness-105 transition-all shadow-[0_10px_28px_rgba(230,188,99,0.28)] cursor-pointer whitespace-nowrap"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E3B75A] via-[#F2D58E] to-[#E3B75A] text-[#1D090B] text-[13px] sm:text-[13.5px] font-semibold tracking-[0.02em] hover:brightness-105 transition-all shadow-[0_10px_28px_rgba(230,188,99,0.28)] cursor-pointer whitespace-nowrap"
                 >
                   <span>Book Styling Call</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -177,7 +177,7 @@ export default function NewsletterAndStores({ onOpenStores }) {
 
                 <a
                   href="tel:+919876543210"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-[#F5E7CE]/28 bg-[#180608]/50 text-[#F7ECE0] text-[13.5px] font-medium hover:border-[#E6BC63] hover:text-[#F5E1A8] transition-colors whitespace-nowrap"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full border border-[#F5E7CE]/28 bg-[#180608]/50 text-[#F7ECE0] text-[13px] sm:text-[13.5px] font-medium hover:border-[#E6BC63] hover:text-[#F5E1A8] transition-colors whitespace-nowrap"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#E6BC63]" />
                   <span>+91 98765 43210</span>

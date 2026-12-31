@@ -76,7 +76,6 @@ export function JharokhaProductCard({
   return (
     <motion.article
       ref={cardRef}
-      layout
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
@@ -85,7 +84,7 @@ export function JharokhaProductCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       whileHover={{ y: -8 }}
-      className="group relative flex flex-col w-[calc(50%-10px)] sm:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] xl:w-[calc(20%-22px)] max-w-[304px] transition-shadow duration-300"
+      className="group relative flex flex-col w-full max-w-[310px] sm:max-w-[304px] mx-auto transition-shadow duration-300"
     >
       {/* TOP: Mughal Ogee Arch Window — Pure Straight Sides & Metallic Gold Arch */}
       <div
@@ -177,13 +176,13 @@ export function JharokhaProductCard({
       </div>
 
       {/* BOTTOM: Seamlessly Attached Gold-Framed Card Details Panel */}
-      <div className="relative z-10 bg-gradient-to-b from-white to-[#FAF2E7] border-x-[2px] border-b-[2px] border-t border-t-[#E7D4B1] border-x-[#CAA058]/80 border-b-[#B98D46]/85 rounded-b-2xl px-4 pt-3.5 pb-4 flex flex-col items-center text-center flex-1 shadow-[0_12px_26px_rgba(62,32,16,0.08)] group-hover:shadow-[0_22px_38px_rgba(78,15,27,0.16)] transition-shadow duration-300">
+      <div className="relative z-10 bg-gradient-to-b from-white to-[#FAF2E7] border-x-[2px] border-b-[2px] border-t border-t-[#E7D4B1] border-x-[#CAA058]/80 border-b-[#B98D46]/85 rounded-b-2xl px-3.5 sm:px-4 pt-3 sm:pt-3.5 pb-3.5 sm:pb-4 flex flex-col items-center text-center flex-1 shadow-[0_12px_26px_rgba(62,32,16,0.08)] group-hover:shadow-[0_22px_38px_rgba(78,15,27,0.16)] transition-shadow duration-300">
         {/* Rating + Subtle Fabric Label */}
-        <div className="flex items-center justify-center gap-2 text-[10px]">
-          <span className="uppercase tracking-[0.1em] text-[#9A7440] font-medium truncate max-w-[175px]">
+        <div className="w-full min-w-0 flex items-center justify-center gap-1.5 text-[10px]">
+          <span className="uppercase tracking-[0.09em] text-[#9A7440] font-medium truncate">
             {product.fabric.split('·')[0].trim()}
           </span>
-          <span className="text-[#D4BE9B]">·</span>
+          <span className="text-[#D4BE9B] shrink-0">·</span>
           <span className="inline-flex items-center gap-0.5 text-[#5D463D] font-medium shrink-0">
             <Star className="w-3 h-3 fill-[#C89B54] text-[#C89B54]" />
             {product.rating.toFixed(1)}
@@ -193,27 +192,27 @@ export function JharokhaProductCard({
         {/* Clean Serif Product Title */}
         <h3
           onClick={() => onViewProduct?.(product)}
-          className="font-serif text-[19px] sm:text-[20px] font-medium text-[#1C0E0B] leading-[1.2] mt-1.5 line-clamp-1 group-hover:text-[#4E0F1B] transition-colors cursor-pointer"
+          className="font-serif text-[17.5px] sm:text-[20px] font-medium text-[#1C0E0B] leading-[1.2] mt-1 sm:mt-1.5 line-clamp-1 group-hover:text-[#4E0F1B] transition-colors cursor-pointer"
         >
           {shortTitle(product.name)}
         </h3>
 
         {/* Price Row */}
-        <div className="mt-1.5 flex items-baseline justify-center gap-2">
-          <span className="text-[12px] text-[#9A877E] line-through">
+        <div className="mt-1 sm:mt-1.5 flex items-baseline justify-center gap-2">
+          <span className="text-[11.5px] sm:text-[12px] text-[#9A877E] line-through">
             ₹{product.originalPrice.toLocaleString('en-IN')}
           </span>
-          <span className="text-[16px] font-bold text-[#4E0F1B]">
+          <span className="text-[15px] sm:text-[16px] font-bold text-[#4E0F1B]">
             ₹{product.price.toLocaleString('en-IN')}
           </span>
         </div>
 
         {/* Side-by-Side ADD TO BAG + BUY NOW Action Row */}
-        <div className="mt-3.5 w-full grid grid-cols-2 gap-2">
+        <div className="mt-3 sm:mt-3.5 w-full grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={(e) => onAdd(product, e)}
-            className={`py-2.5 px-2 rounded-full text-[9.5px] sm:text-[10px] font-semibold tracking-[0.09em] uppercase flex items-center justify-center gap-1 transition-all duration-250 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] shadow-[0_4px_12px_rgba(78,15,27,0.16)] whitespace-nowrap ${
+            className={`py-2 sm:py-2.5 px-2 rounded-full text-[9.5px] sm:text-[10px] font-semibold tracking-[0.09em] uppercase flex items-center justify-center gap-1 transition-all duration-250 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] shadow-[0_4px_12px_rgba(78,15,27,0.16)] whitespace-nowrap ${
               justAdded
                 ? 'bg-[#1D4A34] text-[#FAF3EB]'
                 : 'bg-[#4E0F1B] text-[#FAF1E4] hover:bg-[#661626]'
@@ -235,7 +234,7 @@ export function JharokhaProductCard({
           <button
             type="button"
             onClick={() => onViewProduct?.(product)}
-            className="py-2.5 px-2 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[9.5px] sm:text-[10px] font-bold tracking-[0.09em] uppercase flex items-center justify-center gap-1 hover:brightness-105 transition-all duration-250 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4E0F1B] shadow-[0_4px_12px_rgba(200,155,84,0.28)] whitespace-nowrap"
+            className="py-2 sm:py-2.5 px-2 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[9.5px] sm:text-[10px] font-bold tracking-[0.09em] uppercase flex items-center justify-center gap-1 hover:brightness-105 transition-all duration-250 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#4E0F1B] shadow-[0_4px_12px_rgba(200,155,84,0.28)] whitespace-nowrap"
           >
             <Eye className="w-3 h-3 shrink-0" strokeWidth={2.2} />
             <span>View</span>
@@ -329,8 +328,8 @@ export default function TrendingProducts({
           </div>
         </div>
 
-        {/* Seamless Jharokha Top-Arch Product Cards Grid */}
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-10 sm:gap-x-6 xl:gap-x-7">
+        {/* Seamless Jharokha Top-Arch Product Cards Grid (strictly 1 card/row on mobile) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-y-10 sm:gap-x-6 xl:gap-x-7 justify-items-center">
           {filtered.map((product, idx) => (
             <JharokhaProductCard
               key={product.id}

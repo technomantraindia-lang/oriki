@@ -58,16 +58,26 @@ export default function TrustStrip() {
       <div className="pointer-events-none absolute inset-x-0 top-[3px] h-[1px] bg-[#C89B54]/22" />
       <div className="pointer-events-none absolute inset-x-0 bottom-[3px] h-[1px] bg-[#C89B54]/22" />
 
-      <div className="max-w-[1720px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-6 lg:gap-0 items-center">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-8">
+        <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-y-0 lg:gap-y-0 gap-x-0 items-stretch">
+          {/* Mobile/Tablet Center Cross Diamond Accent */}
+          <span
+            aria-hidden="true"
+            className="lg:hidden pointer-events-none w-2 h-2 rotate-45 bg-[#FAF3E8] border border-[#C89B54]/75 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+          />
+
           {PERKS.map((perk, idx) => {
             const Icon = perk.icon;
+            const mobileBorderClass = [
+              idx % 2 === 1 ? 'border-l border-[#D9C096]/60 lg:border-l-0' : '',
+              idx >= 2 ? 'border-t border-[#D9C096]/60 lg:border-t-0' : '',
+            ].join(' ');
             return (
               <div
                 key={perk.title}
-                className="relative group flex items-center justify-start sm:justify-center gap-4 px-2 lg:px-8"
+                className={`relative group flex flex-col lg:flex-row items-center justify-center text-center lg:text-left gap-2 lg:gap-4 px-3 py-5 sm:px-5 lg:py-0 lg:px-8 ${mobileBorderClass}`}
               >
-                {/* Bespoke Tapering Gold Vertical Divider with Tiny Diamond Center */}
+                {/* Desktop Tapering Gold Vertical Divider with Tiny Diamond Center */}
                 {idx !== 0 && (
                   <div
                     aria-hidden="true"
@@ -80,19 +90,19 @@ export default function TrustStrip() {
                 )}
 
                 {perk.isCustom ? (
-                  <Icon className="w-9 h-9 text-[#9A713C] shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                  <Icon className="w-7 h-7 sm:w-8 sm:h-8 lg:w-9 lg:h-9 text-[#9A713C] shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
                 ) : (
                   <Icon
-                    className="w-8 h-8 text-[#9A713C] shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5"
+                    className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-[#9A713C] shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5"
                     strokeWidth={1.45}
                   />
                 )}
 
-                <div className="text-left min-w-0">
-                  <h3 className="font-serif text-[21px] sm:text-[22px] font-semibold text-[#3C141A] leading-[1.12] tracking-[-0.005em]">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-[17px] sm:text-[19px] lg:text-[22px] font-semibold text-[#3C141A] leading-[1.12] tracking-[-0.005em]">
                     {perk.title}
                   </h3>
-                  <p className="text-[12.5px] text-[#6E5649] mt-0.5 leading-snug whitespace-nowrap">
+                  <p className="text-[11px] sm:text-[12px] lg:text-[12.5px] text-[#6E5649] mt-1 lg:mt-0.5 leading-snug lg:whitespace-nowrap">
                     {perk.desc}
                   </p>
                 </div>

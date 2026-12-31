@@ -1,4 +1,6 @@
-import { Instagram, Facebook, Youtube, Mail, Phone, MessageCircle, ShieldCheck, Landmark, Banknote } from 'lucide-react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Instagram, Facebook, Youtube, Mail, Phone, MessageCircle, ShieldCheck, Landmark, Banknote, ChevronDown } from 'lucide-react';
 import { POPULAR_SEARCHES } from '../data/catalog';
 
 const COLLECTIONS = [
@@ -157,6 +159,41 @@ function LeftBotanicalPattern() {
   );
 }
 
+function MobileAccordion({ title, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-[#DFBD7A]/22">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full py-3.5 flex items-center justify-between text-left cursor-pointer"
+        aria-expanded={open}
+      >
+        <span className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E5C175]">
+          {title}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#DFBD7A] transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+          strokeWidth={1.7}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pb-4 pt-1">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function Footer() {
   return (
     <footer className="relative bg-gradient-to-b from-[#3A0A12] via-[#2C070D] to-[#230509] text-[#F2E5D3] overflow-hidden">
@@ -172,8 +209,133 @@ export default function Footer() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="relative z-10 max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-16 pt-12 pb-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+      <div className="relative z-10 max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-16 pt-9 sm:pt-12 pb-9 sm:pb-12">
+        {/* MOBILE-ONLY Luxury Centered Brand + Compact Accordions + Quick Contact Row */}
+        <div className="sm:hidden flex flex-col">
+          {/* Centered Brand Block */}
+          <div className="flex flex-col items-center text-center pb-7 border-b border-[#DFBD7A]/22">
+            <a href="#" className="inline-flex items-center gap-3 group">
+              <OrikiDiamondCrest className="w-9 h-9 text-[#E5C175]" />
+              <div className="text-left">
+                <span className="font-serif text-[32px] font-medium tracking-[0.2em] text-[#FCF4E8] leading-none block">
+                  ORIKI
+                </span>
+                <span className="text-[9px] tracking-[0.32em] uppercase text-[#DFBD7A] block mt-1">
+                  Modern Heirlooms
+                </span>
+              </div>
+            </a>
+
+            <p className="text-[13px] text-[#EAD8C3]/85 mt-4 leading-[1.65] max-w-[320px] font-light">
+              Handcrafted Banarasi silk sarees, royal velvet lehengas &amp; heirloom occasion wear.
+            </p>
+
+            {/* Social Gold-Outlined Circles */}
+            <div className="flex items-center gap-3 mt-5">
+              {[
+                { Icon: Instagram, label: 'Instagram' },
+                { Icon: Facebook, label: 'Facebook' },
+                { Icon: Youtube, label: 'YouTube' },
+              ].map(({ Icon, label }) => (
+                <a
+                  key={label}
+                  href="#"
+                  aria-label={label}
+                  className="w-9 h-9 rounded-full border border-[#DFBD7A]/60 flex items-center justify-center text-[#F5E3B3] hover:bg-[#DFBD7A] hover:text-[#2B060B] transition-all"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Contact Action Pills (always visible!) */}
+          <div className="grid grid-cols-3 gap-2 py-5 border-b border-[#DFBD7A]/22">
+            <a
+              href="tel:+919876543210"
+              className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#4A111A]/45 border border-[#DFBD7A]/25 text-[#F5E7CE] text-[10.5px] font-medium"
+            >
+              <Phone className="w-4 h-4 text-[#E5C175]" />
+              <span>Call Us</span>
+            </a>
+            <a
+              href="#"
+              className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#4A111A]/45 border border-[#DFBD7A]/25 text-[#F5E7CE] text-[10.5px] font-medium"
+            >
+              <MessageCircle className="w-4 h-4 text-[#E5C175]" />
+              <span>WhatsApp</span>
+            </a>
+            <a
+              href="mailto:care@oriki.in"
+              className="flex flex-col items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#4A111A]/45 border border-[#DFBD7A]/25 text-[#F5E7CE] text-[10.5px] font-medium"
+            >
+              <Mail className="w-4 h-4 text-[#E5C175]" />
+              <span>Email</span>
+            </a>
+          </div>
+
+          {/* Sleek Collapsible Link Accordions */}
+          <MobileAccordion title="Collections">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+              {COLLECTIONS.map((link) => (
+                <li key={link}>
+                  <a href="#categories" className="text-[#F0E1CF]/88 hover:text-[#F5E1A8]">
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </MobileAccordion>
+
+          <MobileAccordion title="Customer Care">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+              {CUSTOMER_CARE.map((link) => (
+                <li key={link}>
+                  <a href="#stores" className="text-[#F0E1CF]/88 hover:text-[#F5E1A8]">
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </MobileAccordion>
+
+          <MobileAccordion title="About Oriki">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+              {ABOUT_ORIKI.map((link) => (
+                <li key={link}>
+                  <a href="#heritage" className="text-[#F0E1CF]/88 hover:text-[#F5E1A8]">
+                    {link}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </MobileAccordion>
+
+          {/* Compact Popular Searches Pill Strip on Mobile */}
+          <div className="pt-6">
+            <p className="text-[10.5px] font-semibold tracking-[0.22em] uppercase text-[#E5C175] mb-3 text-center">
+              Popular Searches
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {POPULAR_SEARCHES.slice(0, 8).map((term) => (
+                <a
+                  key={term}
+                  href="#trending"
+                  className="px-2.5 py-1 rounded-full border border-[#DFBD7A]/28 bg-[#4A111A]/35 text-[11px] text-[#EAD8C3]/90 hover:border-[#E5C175] hover:text-[#F5E1A8] transition-colors"
+                >
+                  {term}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#DFCEB9]/70 text-center mt-5">
+            Mon – Sun · 10:30 AM – 7:30 PM IST
+          </p>
+        </div>
+
+        {/* DESKTOP / TABLET GRID (unchanged!) */}
+        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 pr-0 lg:pr-10">
             <a href="#" className="inline-flex items-center gap-3.5 group">
@@ -294,26 +456,27 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Clean Thin Gold Horizontal Divider */}
-        <div className="mt-12 mb-7 h-[1px] bg-gradient-to-r from-[#C89B54]/20 via-[#DFBD7A]/65 to-[#C89B54]/20" />
+        {/* Desktop Clean Thin Gold Horizontal Divider + Popular Searches */}
+        <div className="hidden sm:block">
+          <div className="mt-12 mb-7 h-[1px] bg-gradient-to-r from-[#C89B54]/20 via-[#DFBD7A]/65 to-[#C89B54]/20" />
 
-        {/* Popular Searches */}
-        <div>
-          <p className="text-[11.5px] font-semibold tracking-[0.22em] uppercase text-[#E5C175] mb-3">
-            Popular Searches
-          </p>
-          <p className="text-[13px] text-[#E6D4BF]/88 leading-[2]">
-            {POPULAR_SEARCHES.map((term, i) => (
-              <span key={term}>
-                <a href="#trending" className="hover:text-[#F5E1A8] transition-colors">
-                  {term}
-                </a>
-                {i < POPULAR_SEARCHES.length - 1 && (
-                  <span className="mx-2.5 text-[#DFBD7A]/55">|</span>
-                )}
-              </span>
-            ))}
-          </p>
+          <div>
+            <p className="text-[11.5px] font-semibold tracking-[0.22em] uppercase text-[#E5C175] mb-3">
+              Popular Searches
+            </p>
+            <p className="text-[13px] text-[#E6D4BF]/88 leading-[2]">
+              {POPULAR_SEARCHES.map((term, i) => (
+                <span key={term}>
+                  <a href="#trending" className="hover:text-[#F5E1A8] transition-colors">
+                    {term}
+                  </a>
+                  {i < POPULAR_SEARCHES.length - 1 && (
+                    <span className="mx-2.5 text-[#DFBD7A]/55">|</span>
+                  )}
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
       </div>
 

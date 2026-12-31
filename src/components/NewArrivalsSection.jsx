@@ -54,8 +54,8 @@ export default function NewArrivalsSection({
           </p>
         </div>
 
-        {/* 5 Signature Jharokha Gold Arch Product Cards */}
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-10 sm:gap-x-6 xl:gap-x-7">
+        {/* 5 Signature Jharokha Gold Arch Product Cards (strictly 1 card/row on mobile) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-x-5 gap-y-8 sm:gap-y-10 sm:gap-x-6 xl:gap-x-7 justify-items-center">
           {newArrivals.map((product, idx) => (
             <JharokhaProductCard
               key={`new-${product.id}`}

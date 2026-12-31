@@ -15,20 +15,54 @@ function CornerOrnament({ className = '' }) {
 const CRAFT_STATS = [
   { value: '140+', label: 'Hours Per Saree' },
   { value: '100%', label: 'Pure Katan Silk' },
-  { value: 'Est. 1928', label: 'Banaras Looms' },
+  { value: '1928', label: 'Banaras Looms' },
 ];
 
 export default function HeritageBanner() {
   return (
     <section
       id="heritage"
-      className="relative w-full min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] bg-gradient-to-br from-[#1A0609] via-[#340A12] to-[#170507] overflow-hidden"
+      className="relative w-full bg-gradient-to-br from-[#1A0609] via-[#340A12] to-[#170507] overflow-hidden lg:min-h-[640px]"
     >
       {/* Subtle Ambient Maroon & Gold Radial Glows */}
       <div className="pointer-events-none absolute -left-24 top-1/4 w-[420px] h-[420px] rounded-full bg-[#7A1D2B]/35 blur-3xl" />
       <div className="pointer-events-none absolute left-[28%] -bottom-24 w-[360px] h-[360px] rounded-full bg-[#C89B54]/14 blur-3xl" />
 
-      {/* Animated Multi-Layer Royal Mandala Watermark on Left Canvas */}
+      {/* Mobile Inset Royal Hairline Gold Couture Frame wrapping the entire banner */}
+      <div className="pointer-events-none lg:hidden absolute inset-3 sm:inset-4 border border-[#DFBD80]/30 rounded-[6px] z-10">
+        <CornerOrnament className="absolute -top-[1px] -left-[1px] w-7 h-7" />
+        <CornerOrnament className="absolute -top-[1px] -right-[1px] w-7 h-7 -scale-x-100" />
+        <CornerOrnament className="absolute -bottom-[1px] -left-[1px] w-7 h-7 -scale-y-100" />
+        <CornerOrnament className="absolute -bottom-[1px] -right-[1px] w-7 h-7 -scale-x-100 -scale-y-100" />
+      </div>
+
+      {/* Mobile Top Centered Royal Arched Portrait Card (balanced Banarasi silk portrait, zero lopsided dark gap!) */}
+      <div className="relative z-20 lg:hidden px-8 sm:px-12 pt-9 sm:pt-11 pb-5 flex justify-center">
+        <div className="relative w-full max-w-[270px] sm:max-w-[310px]">
+          {/* Soft golden halo behind arch */}
+          <div className="pointer-events-none absolute -inset-3 rounded-t-[160px] rounded-b-2xl bg-[#C89B54]/14 blur-2xl" />
+
+          {/* Outer hairline gold arch mat */}
+          <div className="relative p-[6px] rounded-t-[150px] rounded-b-[14px] border border-[#E5C175]/55 bg-gradient-to-b from-[#E5C175]/18 via-[#26080C]/40 to-[#26080C]/60 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+            <div className="relative aspect-[3/3.65] w-full overflow-hidden rounded-t-[144px] rounded-b-[10px] border border-[#DFBD80]/35">
+              <img
+                src="/images/cat-sarees.jpg"
+                alt="Indian woman wearing handcrafted crimson and antique gold Banarasi silk saree in sunlit sandstone palace courtyard"
+                className="w-full h-full object-cover object-[50%_15%]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1E060A]/55 via-transparent to-transparent" />
+            </div>
+          </div>
+
+          {/* Subtle crown diamond finial atop the arch */}
+          <span
+            aria-hidden="true"
+            className="absolute -top-[5px] left-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-[#E5C175] ring-2 ring-[#25070B]"
+          />
+        </div>
+      </div>
+
+      {/* Animated Multi-Layer Royal Mandala Watermark */}
       <motion.svg
         viewBox="0 0 280 280"
         fill="none"
@@ -36,7 +70,7 @@ export default function HeritageBanner() {
         initial={{ opacity: 0.14 }}
         animate={{ opacity: [0.11, 0.17, 0.11] }}
         transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none hidden sm:block absolute -left-24 top-1/2 -translate-y-1/2 w-[470px] h-[470px]"
+        className="pointer-events-none absolute -right-20 -bottom-20 lg:right-auto lg:bottom-auto lg:-left-24 lg:top-1/2 lg:-translate-y-1/2 w-[300px] h-[300px] lg:w-[470px] lg:h-[470px]"
       >
         <defs>
           <radialGradient id="ori-mandala-glow" cx="50%" cy="50%" r="50%">
@@ -115,9 +149,9 @@ export default function HeritageBanner() {
         </motion.g>
       </motion.svg>
 
-      {/* Right-Side Editorial Photograph with Feathered Soft Mask (no cropped crown!) */}
+      {/* Desktop Right-Side Editorial Photograph with Feathered Soft Mask */}
       <div
-        className="absolute inset-y-0 right-0 w-full lg:w-[60%]"
+        className="hidden lg:block absolute inset-y-0 right-0 w-[60%]"
         style={{
           WebkitMaskImage:
             'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 18%, rgba(0,0,0,0.96) 38%, black 100%)',
@@ -130,13 +164,12 @@ export default function HeritageBanner() {
           alt="Indian woman draping crimson and antique gold Banarasi silk saree border in sunlit palace courtyard"
           className="w-full h-full object-cover object-[70%_10%] scale-[1.01]"
         />
-        {/* Gentle cinematic vignette for text contrast on small viewports */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1A0609]/85 via-[#1A0609]/35 to-transparent lg:from-[#1A0609]/30 lg:via-transparent lg:to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1A0609]/30 via-transparent to-black/15" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#160507]/60 to-transparent" />
       </div>
 
-      {/* Subtle Inset Royal Hairline Gold Couture Frame */}
-      <div className="pointer-events-none hidden sm:block absolute inset-4 lg:inset-6 border border-[#DFBD80]/28 rounded-[4px] z-10">
+      {/* Desktop Inset Royal Hairline Gold Couture Frame */}
+      <div className="pointer-events-none hidden lg:block absolute inset-6 border border-[#DFBD80]/28 rounded-[4px] z-10">
         <CornerOrnament className="absolute -top-[1px] -left-[1px] w-9 h-9" />
         <CornerOrnament className="absolute -top-[1px] -right-[1px] w-9 h-9 -scale-x-100" />
         <CornerOrnament className="absolute -bottom-[1px] -left-[1px] w-9 h-9 -scale-y-100" />
@@ -144,25 +177,26 @@ export default function HeritageBanner() {
       </div>
 
       {/* Editorial Content Container */}
-      <div className="relative z-20 max-w-[1800px] mx-auto min-h-[540px] sm:min-h-[600px] lg:min-h-[640px] px-7 sm:px-14 lg:px-20 py-16 sm:py-20 flex items-center">
+      <div className="relative z-20 max-w-[1800px] mx-auto lg:min-h-[640px] px-7 sm:px-10 lg:px-20 pt-2 pb-14 sm:pb-16 lg:py-20 flex items-center justify-center lg:justify-start">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-[560px]"
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-[560px] text-center lg:text-left"
         >
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-3 mb-5">
-            <span className="w-1.5 h-1.5 rotate-45 bg-[#E6BC63]" />
-            <p className="text-[11px] font-semibold tracking-[0.32em] uppercase text-[#F0DEC0]">
+          {/* Single-Line Eyebrow */}
+          <div className="inline-flex items-center justify-center lg:justify-start gap-2.5 sm:gap-3 mb-4">
+            <span className="w-6 lg:hidden h-[1px] bg-gradient-to-l from-[#DFBD80] to-transparent" />
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#E6BC63] shrink-0" />
+            <p className="text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] sm:tracking-[0.32em] uppercase text-[#F0DEC0] whitespace-nowrap">
               Signature Edition · Banaras
             </p>
-            <span className="w-10 h-[1px] bg-gradient-to-r from-[#DFBD80] to-transparent" />
+            <span className="w-6 sm:w-10 h-[1px] bg-gradient-to-r from-[#DFBD80] to-transparent" />
           </div>
 
           {/* Display Headline with Italic Brushed-Gold Emphasis */}
-          <h2 className="font-serif text-[46px] sm:text-[62px] lg:text-[70px] text-[#FCF4E8] leading-[0.98] font-normal tracking-[-0.015em]">
+          <h2 className="font-serif text-[38px] sm:text-[54px] lg:text-[70px] text-[#FCF4E8] leading-[1.0] font-normal tracking-[-0.015em]">
             Woven in{' '}
             <span className="italic bg-gradient-to-r from-[#F6E1A8] via-[#E5BE6C] to-[#C89B54] bg-clip-text text-transparent pr-1">
               Heritage,
@@ -172,22 +206,22 @@ export default function HeritageBanner() {
           </h2>
 
           {/* Copy */}
-          <p className="mt-5 text-[15px] sm:text-[15.5px] text-[#E9DAC8]/88 leading-[1.68] max-w-[445px] font-light">
+          <p className="mt-4 sm:mt-5 mx-auto lg:mx-0 text-[13.5px] sm:text-[15px] text-[#E9DAC8]/88 leading-[1.65] max-w-[440px] font-light">
             Each pure Katan silk saree takes master weavers over 140 hours on traditional wooden
             handlooms — uniting antique gold zari with luminous crimson drapes.
           </p>
 
-          {/* Editorial Craftsmanship Stats Strip */}
-          <div className="mt-7 pt-5 pb-5 border-y border-[#DFBD80]/22 grid grid-cols-3 gap-4 sm:gap-6 max-w-[470px]">
+          {/* Editorial Craftsmanship Stats Strip — Clean Single-Line on Mobile */}
+          <div className="mt-6 sm:mt-7 pt-4 sm:pt-5 pb-4 sm:pb-5 border-y border-[#DFBD80]/25 grid grid-cols-3 gap-2 sm:gap-6 max-w-[470px] mx-auto lg:mx-0">
             {CRAFT_STATS.map((stat, idx) => (
               <div
                 key={stat.label}
-                className={idx !== 0 ? 'pl-4 sm:pl-6 border-l border-[#DFBD80]/22' : ''}
+                className={idx !== 0 ? 'pl-2 sm:pl-6 border-l border-[#DFBD80]/25' : ''}
               >
-                <p className="font-serif text-[23px] sm:text-[26px] font-semibold text-[#F4DDA6] leading-none">
+                <p className="font-serif text-[22px] sm:text-[26px] font-semibold text-[#F4DDA6] leading-none whitespace-nowrap">
                   {stat.value}
                 </p>
-                <p className="text-[10.5px] tracking-[0.14em] uppercase text-[#E2D1BC]/75 mt-1.5">
+                <p className="text-[9px] sm:text-[10.5px] tracking-[0.1em] sm:tracking-[0.14em] uppercase text-[#E2D1BC]/78 mt-1.5 leading-tight">
                   {stat.label}
                 </p>
               </div>
@@ -195,19 +229,19 @@ export default function HeritageBanner() {
           </div>
 
           {/* Actions Row */}
-          <div className="mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
+          <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
             <a
               href="#trending"
-              className="group inline-flex items-center gap-3 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E3B75A] via-[#F3D894] to-[#E3B75A] text-[#1E090B] hover:brightness-105 transition-all shadow-[0_12px_30px_rgba(227,183,90,0.28)]"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 sm:px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E3B75A] via-[#F3D894] to-[#E3B75A] text-[#1E090B] hover:brightness-105 transition-all shadow-[0_12px_30px_rgba(227,183,90,0.28)]"
             >
-              <span className="font-sans text-[12px] font-semibold tracking-[0.16em] uppercase">
+              <span className="font-sans text-[11.5px] sm:text-[12px] font-semibold tracking-[0.16em] uppercase whitespace-nowrap">
                 Explore Silk Archive
               </span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
             </a>
 
-            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#DFBD80]/35 bg-[#1B0709]/55 backdrop-blur-sm text-[10.5px] font-medium tracking-[0.18em] uppercase text-[#F0DEC0]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#E5C175]" strokeWidth={1.75} />
+            <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#DFBD80]/35 bg-[#1B0709]/60 text-[10px] sm:text-[10.5px] font-medium tracking-[0.18em] uppercase text-[#F0DEC0] whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#E5C175] shrink-0" strokeWidth={1.75} />
               <span>Silk Mark Certified</span>
             </div>
           </div>

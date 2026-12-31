@@ -296,11 +296,11 @@ export default function ProductDetailPage({
 
             {/* RIGHT: Refined Flagship Couture Purchase Column */}
             <div className="lg:col-span-6 space-y-6 pt-1">
-              {/* Eyebrow + Rating Pill */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2.5">
-                  <span className="w-5 h-[1px] bg-[#C89B54]" />
-                  <span className="text-[10.5px] font-semibold tracking-[0.24em] uppercase text-[#9A7440]">
+              {/* Eyebrow + Rating Pill (always clean single line!) */}
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="inline-flex items-center gap-2 min-w-0">
+                  <span className="w-4 sm:w-5 h-[1px] bg-[#C89B54] shrink-0" />
+                  <span className="text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.16em] sm:tracking-[0.24em] uppercase text-[#9A7440] truncate">
                     {product.category} · {product.fabric.split('·')[0].trim()}
                   </span>
                 </div>
@@ -310,9 +310,9 @@ export default function ProductDetailPage({
                     setActiveTab('reviews');
                     document.getElementById('pdp-tabs')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6F0] border border-[#EAE0D2] text-[12px] text-[#4B3934] hover:border-[#C89B54] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF6F0] border border-[#EAE0D2] text-[11.5px] sm:text-[12px] text-[#4B3934] hover:border-[#C89B54] transition-colors cursor-pointer shrink-0"
                 >
-                  <Star className="w-3.5 h-3.5 fill-[#C89B54] text-[#C89B54]" />
+                  <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#C89B54] text-[#C89B54]" />
                   <span className="font-semibold text-[#1C0E0B]">{product.rating.toFixed(1)}</span>
                   <span className="text-[#8E7A71]">({product.reviews})</span>
                 </button>
@@ -320,10 +320,10 @@ export default function ProductDetailPage({
 
               {/* Title + Subtitle */}
               <div>
-                <h1 className="font-serif text-[36px] sm:text-[44px] xl:text-[48px] font-medium text-[#1C0E0B] leading-[1.06] tracking-[-0.01em]">
+                <h1 className="font-serif text-[30px] sm:text-[44px] xl:text-[48px] font-medium text-[#1C0E0B] leading-[1.08] tracking-[-0.01em]">
                   {product.name}
                 </h1>
-                <p className="text-[14px] text-[#7A665E] mt-1.5">{product.fabric}</p>
+                <p className="text-[13.5px] sm:text-[14px] text-[#7A665E] mt-1.5">{product.fabric}</p>
               </div>
 
               {/* Crisp Aligned Lining Price Block (clean straight numerals!) */}
@@ -385,13 +385,13 @@ export default function ProductDetailPage({
                     <span>Size Guide</span>
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                   {SIZES.map((sz) => (
                     <button
                       key={sz}
                       type="button"
                       onClick={() => setSelectedSize(sz)}
-                      className={`min-w-[54px] px-4 py-2 rounded-full text-[12px] font-semibold tracking-[0.06em] transition-all cursor-pointer border ${
+                      className={`sm:min-w-[54px] px-4 py-2.5 sm:py-2 rounded-full text-[12px] font-semibold tracking-[0.06em] transition-all cursor-pointer border ${
                         selectedSize === sz
                           ? 'bg-[#4E0F1B] border-[#4E0F1B] text-[#FAF1E4] shadow-sm'
                           : 'bg-white border-[#E0D2C0] text-[#2C1D19] hover:border-[#C89B54]'
@@ -403,9 +403,9 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
-              {/* Quantity + Dual Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <div className="inline-flex items-center justify-between border border-[#DFD2C0] bg-[#FAF7F2] rounded-full px-2 h-[50px] sm:w-[116px] shrink-0">
+              {/* Quantity + Dual Action Buttons (fixed crisp 50px height on mobile!) */}
+              <div className="grid grid-cols-[112px_1fr] sm:flex sm:flex-row gap-3 pt-1">
+                <div className="inline-flex items-center justify-between border border-[#DFD2C0] bg-[#FAF7F2] rounded-full px-1.5 h-[50px] sm:w-[116px] shrink-0">
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -428,7 +428,7 @@ export default function ProductDetailPage({
                 <button
                   type="button"
                   onClick={handleAddMain}
-                  className={`flex-1 h-[50px] rounded-full text-[11.5px] font-semibold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.2)] ${
+                  className={`h-[50px] sm:flex-1 rounded-full text-[11.5px] font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.2)] whitespace-nowrap ${
                     addedId === product.id
                       ? 'bg-[#1D4A34] text-white'
                       : 'bg-[#4E0F1B] text-[#FAF1E4] hover:bg-[#661626]'
@@ -450,7 +450,7 @@ export default function ProductDetailPage({
                 <button
                   type="button"
                   onClick={handleBuyMain}
-                  className="flex-1 h-[50px] rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[11.5px] font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:brightness-105 transition-all cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.28)]"
+                  className="col-span-2 h-[50px] sm:flex-1 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[11.5px] font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:brightness-105 transition-all cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.28)] whitespace-nowrap"
                 >
                   <Zap className="w-4 h-4 fill-current" />
                   <span>Buy Now</span>
@@ -461,7 +461,7 @@ export default function ProductDetailPage({
               <div>
                 <form
                   onSubmit={handleCheckPin}
-                  className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FAF7F2] border border-[#E5DACB] w-full"
+                  className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-[#FAF7F2] border border-[#E5DACB] w-full"
                 >
                   <MapPin className="w-4 h-4 text-[#C89B54] shrink-0" />
                   <input
@@ -469,8 +469,8 @@ export default function ProductDetailPage({
                     maxLength={6}
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter 6-digit pincode for delivery estimate"
-                    className="flex-1 bg-transparent text-[13px] text-[#1C0E0B] placeholder:text-[#9A877E] focus:outline-none"
+                    placeholder="Enter 6-digit pincode"
+                    className="flex-1 min-w-0 bg-transparent text-[13px] text-[#1C0E0B] placeholder:text-[#9A877E] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -531,12 +531,17 @@ export default function ProductDetailPage({
           </div>
         </div>
 
-        {/* FULL-WIDTH TRUST STRIP CARD (Matches Uploaded Reference Layout!) */}
-        <div className="mt-6 rounded-2xl bg-[#F4EFE7] border border-[#E7DCCB] px-6 sm:px-10 py-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-[#DDD0BC]">
+        {/* FULL-WIDTH TRUST STRIP CARD — Symmetrical Centered 2×2 on Mobile, 4-Col Bar on Desktop */}
+        <div className="mt-6 rounded-2xl bg-gradient-to-b from-[#FAF4EB] to-[#F3EADF] border border-[#E2D0B6] px-2 sm:px-8 lg:px-10 py-2 sm:py-6">
+          <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-0 lg:divide-x lg:divide-[#DDD0BC]">
+            {/* Mobile Center Gold Diamond Accent */}
+            <span
+              aria-hidden="true"
+              className="lg:hidden pointer-events-none w-2 h-2 rotate-45 bg-[#F6EEE2] border border-[#C89B54]/75 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+            />
             {[
               { Icon: Truck, title: 'Free shipping', desc: 'On orders above ₹4,999' },
-              { Icon: RefreshCw, title: 'Easy returns', desc: '7-day exchange & return policy' },
+              { Icon: RefreshCw, title: 'Easy returns', desc: '7-day exchange policy' },
               { Icon: ShieldCheck, title: 'Secure payment', desc: '100% encrypted checkout' },
               { Icon: Headphones, title: 'Bridal concierge', desc: 'Private video styling help', action: onOpenStores },
             ].map(({ Icon, title, desc, action }, i) => (
@@ -544,15 +549,17 @@ export default function ProductDetailPage({
                 key={title}
                 type="button"
                 onClick={action}
-                className={`flex flex-col items-start text-left ${
+                className={`flex flex-col items-center text-center lg:items-start lg:text-left px-3 py-4 sm:py-3 lg:py-0 ${
+                  i % 2 === 1 ? 'border-l border-[#DFCEB5] lg:border-l-0' : ''
+                } ${i >= 2 ? 'border-t border-[#DFCEB5] lg:border-t-0' : ''} ${
                   i > 0 ? 'lg:pl-8' : ''
                 } lg:pr-6 ${action ? 'cursor-pointer group' : 'cursor-default'}`}
               >
-                <Icon className="w-5 h-5 text-[#4E0F1B] mb-2.5" strokeWidth={1.7} />
-                <p className="text-[14px] font-semibold text-[#1E1311] group-hover:text-[#4E0F1B] transition-colors">
+                <Icon className="w-5 h-5 text-[#4E0F1B] mb-2" strokeWidth={1.65} />
+                <p className="text-[13px] sm:text-[14px] font-semibold text-[#1E1311] group-hover:text-[#4E0F1B] transition-colors leading-tight">
                   {title}
                 </p>
-                <p className="text-[12.5px] text-[#76625A] mt-0.5">{desc}</p>
+                <p className="text-[11px] sm:text-[12.5px] text-[#76625A] mt-0.5 leading-snug">{desc}</p>
               </button>
             ))}
           </div>
@@ -563,24 +570,33 @@ export default function ProductDetailPage({
           id="pdp-tabs"
           className="mt-6 bg-white rounded-2xl border border-[#ECE4DA] shadow-[0_8px_28px_rgba(32,16,12,0.04)] overflow-hidden"
         >
-          {/* Tab Header Strip */}
-          <div className="px-6 sm:px-10 border-b border-[#ECE4DA] flex items-center gap-7 sm:gap-10 overflow-x-auto no-scrollbar">
+          {/* Tab Header Strip — All 4 Tabs Visible on Mobile, Spacious on Desktop */}
+          <div className="px-2 sm:px-10 border-b border-[#ECE4DA] grid grid-cols-4 sm:flex sm:items-center sm:gap-10">
             {DETAIL_TABS.map((tab) => {
               const active = activeTab === tab.id;
+              const shortLabel =
+                tab.id === 'description'
+                  ? 'Details'
+                  : tab.id === 'size'
+                    ? 'Size & Fit'
+                    : tab.id === 'care'
+                      ? 'Care'
+                      : 'Reviews';
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative py-5 text-[12px] font-semibold tracking-[0.16em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative py-4 sm:py-5 text-center sm:text-left text-[10.5px] sm:text-[12px] font-semibold tracking-[0.08em] sm:tracking-[0.16em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-[#4E0F1B]' : 'text-[#8C7A71] hover:text-[#1C0E0B]'
                   }`}
                 >
-                  {tab.label}
+                  <span className="sm:hidden">{shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
                   {active && (
                     <motion.span
                       layoutId="pdp-detail-tab-bar"
-                      className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#4E0F1B]"
+                      className="absolute left-2 right-2 sm:left-0 sm:right-0 bottom-0 h-[2.5px] bg-[#4E0F1B]"
                       transition={{ type: 'spring', stiffness: 450, damping: 34 }}
                     />
                   )}
@@ -590,7 +606,7 @@ export default function ProductDetailPage({
           </div>
 
           {/* Tab Body: 2-Column Content + Right Guarantee Card */}
-          <div className="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
             {/* Left Content Area */}
             <div className="lg:col-span-7 xl:col-span-8">
               <AnimatePresence mode="wait">
@@ -770,7 +786,7 @@ export default function ProductDetailPage({
             </h2>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-x-5 gap-y-10 sm:gap-x-6 xl:gap-x-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8 sm:gap-y-10 sm:gap-x-6 xl:gap-x-7 justify-items-center max-w-[1320px] mx-auto">
             {related.map((item, idx) => (
               <JharokhaProductCard
                 key={`rel-${item.id}`}

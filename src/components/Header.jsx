@@ -126,16 +126,16 @@ export default function Header({
             : 'absolute top-8 sm:top-9 bg-transparent border-b border-transparent'
         }`}
       >
-        <div className="max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-14 h-[68px] sm:h-[78px] grid grid-cols-3 items-center">
+        <div className="max-w-[1800px] mx-auto px-3.5 sm:px-8 lg:px-14 h-[60px] sm:h-[78px] grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {/* LEFT: MENU & SEARCH */}
-          <div className="flex items-center gap-5 sm:gap-7">
+          <div className="flex items-center gap-3.5 sm:gap-7">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="inline-flex items-center gap-2.5 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+              className="inline-flex items-center gap-2.5 p-1 -ml-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
             >
-              <Menu className="w-[21px] h-[21px]" strokeWidth={1.85} />
+              <Menu className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px]" strokeWidth={1.85} />
               <span className="hidden sm:inline text-[12px] font-semibold tracking-[0.14em] uppercase">
                 Menu
               </span>
@@ -145,9 +145,9 @@ export default function Header({
               type="button"
               onClick={onOpenSearch}
               aria-label="Search collections"
-              className="inline-flex items-center gap-2.5 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+              className="inline-flex items-center gap-2.5 p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
             >
-              <Search className="w-[19px] h-[19px]" strokeWidth={1.85} />
+              <Search className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px]" strokeWidth={1.85} />
               <span className="hidden sm:inline text-[12px] font-semibold tracking-[0.14em] uppercase">
                 Search
               </span>
@@ -155,7 +155,7 @@ export default function Header({
           </div>
 
           {/* CENTER: Ornate Floral Crest + Wordmark Logo */}
-          <div className="flex justify-center">
+          <div className="flex justify-center shrink-0">
             <a
               href="#"
               onClick={(e) => {
@@ -164,27 +164,27 @@ export default function Header({
                   onLogoClick();
                 }
               }}
-              className="group inline-flex items-center gap-2.5 sm:gap-3 text-white hover:text-[#F5E4BE] transition-colors"
+              className="group inline-flex items-center gap-1.5 sm:gap-3 text-white hover:text-[#F5E4BE] transition-colors whitespace-nowrap"
               aria-label="Oriki Home"
             >
-              <OrikiMandalaCrest className="w-8 h-8 sm:w-10 sm:h-10 transition-transform duration-700 group-hover:rotate-45" />
-              <span className="font-serif text-[32px] sm:text-[40px] font-semibold tracking-[0.06em] leading-none">
+              <OrikiMandalaCrest className="w-6 h-6 sm:w-10 sm:h-10 transition-transform duration-700 group-hover:rotate-45 shrink-0" />
+              <span className="font-serif text-[25px] sm:text-[40px] font-semibold tracking-[0.05em] sm:tracking-[0.06em] leading-none">
                 oriki
               </span>
             </a>
           </div>
 
           {/* RIGHT: Wishlist · Bag · Account */}
-          <div className="flex items-center justify-end gap-3.5 sm:gap-6">
+          <div className="flex items-center justify-end gap-2 sm:gap-6">
             <button
               type="button"
               onClick={onOpenWishlist}
               aria-label="Wishlist"
               className="relative p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
             >
-              <Heart className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              <Heart className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" strokeWidth={1.7} />
               {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C89B54] text-[#140B09] text-[9.5px] font-bold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-1 min-w-[14px] h-[14px] sm:min-w-[16px] sm:h-4 px-0.5 sm:px-1 rounded-full bg-[#C89B54] text-[#140B09] text-[8.5px] sm:text-[9.5px] font-bold flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
@@ -210,9 +210,9 @@ export default function Header({
                   className="absolute inset-[-4px] rounded-full border-2 border-[#EED69C] pointer-events-none"
                 />
               )}
-              <ShoppingBag className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              <ShoppingBag className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" strokeWidth={1.7} />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F5E4BE] text-[#1A0D0A] text-[9.5px] font-bold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-1 min-w-[14px] h-[14px] sm:min-w-[16px] sm:h-4 px-0.5 sm:px-1 rounded-full bg-[#F5E4BE] text-[#1A0D0A] text-[8.5px] sm:text-[9.5px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
@@ -222,11 +222,11 @@ export default function Header({
               type="button"
               onClick={onOpenAccount || onOpenStores}
               aria-label="Account"
-              className="relative p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+              className="relative p-1 -mr-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
             >
-              <User className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              <User className="w-[18px] h-[18px] sm:w-[21px] sm:h-[21px]" strokeWidth={1.7} />
               {isSignedIn && (
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#E5C175] ring-2 ring-[#170A08]" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#E5C175] ring-2 ring-[#170A08]" />
               )}
             </button>
           </div>
