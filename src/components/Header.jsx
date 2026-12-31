@@ -1,0 +1,323 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Search,
+  Heart,
+  ShoppingBag,
+  User,
+  MapPin,
+  Menu,
+  X,
+} from 'lucide-react';
+
+const VISUAL_MENU_SECTIONS = [
+  {
+    title: 'SALE',
+    target: '#trending',
+    items: [
+      { label: 'Flat 50% Off', filter: 'All', image: '/images/occ-reception.jpg' },
+      { label: 'Flat 40% Off', filter: 'Suits', image: '/images/cat-suits.jpg' },
+      { label: 'Flat 30% Off', filter: 'Sarees', image: '/images/occ-haldi.jpg' },
+      { label: 'Sarees on Sale', filter: 'Sarees', image: '/images/cat-sarees.jpg' },
+      { label: 'Lehengas on Sale', filter: 'Lehengas', image: '/images/occ-sangeet.jpg' },
+      { label: 'Salwar Suits on Sale', filter: 'Suits', image: '/images/cat-kurtas.jpg' },
+    ],
+  },
+  {
+    title: 'SAREES',
+    target: '#trending',
+    items: [
+      { label: 'Wedding Sarees', filter: 'Sarees', image: '/images/cat-bridal.jpg' },
+      { label: 'Engagement Sarees', filter: 'Sarees', image: '/images/occ-mehendi.jpg' },
+      { label: 'Reception Sarees', filter: 'Sarees', image: '/images/occ-reception.jpg' },
+      { label: 'Haldi Sarees', filter: 'Sarees', image: '/images/occ-haldi.jpg' },
+      { label: 'Festive Sarees', filter: 'Sarees', image: '/images/cat-sarees.jpg' },
+      { label: 'Party Wear Sarees', filter: 'Sarees', image: '/images/cat-gowns.jpg' },
+      { label: 'Banarasi Silk', filter: 'Sarees', image: '/images/hero-saree.jpg', pos: '76% 18%' },
+      { label: 'Draped Sarees', filter: 'Gowns', image: '/images/occ-sangeet.jpg' },
+    ],
+  },
+  {
+    title: 'LEHENGAS',
+    target: '#trending',
+    items: [
+      { label: 'Bridal Lehengas', filter: 'Lehengas', image: '/images/cat-lehengas.jpg' },
+      { label: 'Mehendi Lehengas', filter: 'Lehengas', image: '/images/occ-mehendi.jpg' },
+      { label: 'Sangeet Lehengas', filter: 'Lehengas', image: '/images/occ-sangeet.jpg' },
+      { label: 'Royal Velvet', filter: 'Lehengas', image: '/images/cat-bridal.jpg' },
+    ],
+  },
+  {
+    title: 'SUITS & GOWNS',
+    target: '#trending',
+    items: [
+      { label: 'Anarkali Suits', filter: 'Suits', image: '/images/cat-suits.jpg' },
+      { label: 'Kurta Sets', filter: 'Suits', image: '/images/cat-kurtas.jpg' },
+      { label: 'Reception Gowns', filter: 'Gowns', image: '/images/cat-gowns.jpg' },
+      { label: 'Festive Anarkalis', filter: 'Suits', image: '/images/hero-anarkali.jpg', pos: '74% 18%' },
+    ],
+  },
+  {
+    title: 'OCCASIONS',
+    target: '#occasions',
+    items: [
+      { label: 'Haldi', filter: 'All', image: '/images/occ-haldi.jpg' },
+      { label: 'Mehendi', filter: 'All', image: '/images/occ-mehendi.jpg' },
+      { label: 'Sangeet', filter: 'All', image: '/images/occ-sangeet.jpg' },
+      { label: 'Reception', filter: 'All', image: '/images/occ-reception.jpg' },
+    ],
+  },
+];
+
+// Ornate symmetrical floral/lotus crest emblem matching the reference header balance
+function OrikiMandalaCrest({ className = 'w-9 h-9' }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+        {/* 4 outer lotus petals */}
+        <path d="M24 4 C29 10, 31 15, 24 21 C17 15, 19 10, 24 4 Z" />
+        <path d="M24 44 C29 38, 31 33, 24 27 C17 33, 19 38, 24 44 Z" />
+        <path d="M4 24 C10 19, 15 17, 21 24 C15 31, 10 29, 4 24 Z" />
+        <path d="M44 24 C38 19, 33 17, 27 24 C33 31, 38 29, 44 24 Z" />
+        {/* 4 diagonal floral petals */}
+        <path d="M10 10 C17 11, 20 14, 21 21 C14 20, 11 17, 10 10 Z" />
+        <path d="M38 10 C31 11, 28 14, 27 21 C34 20, 37 17, 38 10 Z" />
+        <path d="M10 38 C17 37, 20 34, 21 27 C14 28, 11 31, 10 38 Z" />
+        <path d="M38 38 C31 37, 28 34, 27 27 C34 28, 37 31, 38 38 Z" />
+        {/* Center diamond jewel */}
+        <circle cx="24" cy="24" r="3" fill="currentColor" stroke="none" />
+      </g>
+    </svg>
+  );
+}
+
+export default function Header({
+  cartCount,
+  wishlistCount,
+  pincode,
+  cartButtonRef,
+  bagPulseKey,
+  forceSolid = false,
+  onLogoClick,
+  onSelectCategory,
+  onOpenSearch,
+  onOpenCart,
+  onOpenWishlist,
+  onOpenStores,
+  onOpenAccount,
+  isSignedIn = false,
+}) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 56);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <>
+      {/* Sleek Single-Row Transparent Floating Header (transitions to dark glass on scroll) */}
+      <header
+        className={`inset-x-0 z-40 transition-all duration-350 ${
+          scrolled || forceSolid
+            ? 'fixed top-0 bg-[#170A08]/95 backdrop-blur-md border-b border-[#C89B54]/25 shadow-[0_8px_32px_rgba(0,0,0,0.28)]'
+            : 'absolute top-8 sm:top-9 bg-transparent border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-14 h-[68px] sm:h-[78px] grid grid-cols-3 items-center">
+          {/* LEFT: MENU & SEARCH */}
+          <div className="flex items-center gap-5 sm:gap-7">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex items-center gap-2.5 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+            >
+              <Menu className="w-[21px] h-[21px]" strokeWidth={1.85} />
+              <span className="hidden sm:inline text-[12px] font-semibold tracking-[0.14em] uppercase">
+                Menu
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search collections"
+              className="inline-flex items-center gap-2.5 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+            >
+              <Search className="w-[19px] h-[19px]" strokeWidth={1.85} />
+              <span className="hidden sm:inline text-[12px] font-semibold tracking-[0.14em] uppercase">
+                Search
+              </span>
+            </button>
+          </div>
+
+          {/* CENTER: Ornate Floral Crest + Wordmark Logo */}
+          <div className="flex justify-center">
+            <a
+              href="#"
+              onClick={(e) => {
+                if (onLogoClick) {
+                  e.preventDefault();
+                  onLogoClick();
+                }
+              }}
+              className="group inline-flex items-center gap-2.5 sm:gap-3 text-white hover:text-[#F5E4BE] transition-colors"
+              aria-label="Oriki Home"
+            >
+              <OrikiMandalaCrest className="w-8 h-8 sm:w-10 sm:h-10 transition-transform duration-700 group-hover:rotate-45" />
+              <span className="font-serif text-[32px] sm:text-[40px] font-semibold tracking-[0.06em] leading-none">
+                oriki
+              </span>
+            </a>
+          </div>
+
+          {/* RIGHT: Wishlist · Bag · Account */}
+          <div className="flex items-center justify-end gap-3.5 sm:gap-6">
+            <button
+              type="button"
+              onClick={onOpenWishlist}
+              aria-label="Wishlist"
+              className="relative p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+            >
+              <Heart className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C89B54] text-[#140B09] text-[9.5px] font-bold flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
+            </button>
+
+            <motion.button
+              ref={cartButtonRef}
+              key={`bag-${bagPulseKey}`}
+              initial={bagPulseKey > 0 ? { scale: 1 } : false}
+              animate={bagPulseKey > 0 ? { scale: [1, 1.32, 0.92, 1.1, 1] } : { scale: 1 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              type="button"
+              onClick={onOpenCart}
+              aria-label="Shopping bag"
+              className="relative p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+            >
+              {bagPulseKey > 0 && (
+                <motion.span
+                  key={`ring-${bagPulseKey}`}
+                  initial={{ opacity: 0.9, scale: 0.7 }}
+                  animate={{ opacity: 0, scale: 2.1 }}
+                  transition={{ duration: 0.55, ease: 'easeOut' }}
+                  className="absolute inset-[-4px] rounded-full border-2 border-[#EED69C] pointer-events-none"
+                />
+              )}
+              <ShoppingBag className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F5E4BE] text-[#1A0D0A] text-[9.5px] font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </motion.button>
+
+            <button
+              type="button"
+              onClick={onOpenAccount || onOpenStores}
+              aria-label="Account"
+              className="relative p-1 text-white hover:text-[#F3DFB4] transition-colors cursor-pointer outline-none focus-visible:text-[#F3DFB4]"
+            >
+              <User className="w-[21px] h-[21px]" strokeWidth={1.7} />
+              {isSignedIn && (
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#E5C175] ring-2 ring-[#170A08]" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Koskii-Style Clean White Visual Photo Grid MENU Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 z-50 bg-[#140907]/60 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed left-0 top-0 bottom-0 z-50 w-[94%] max-w-[540px] bg-white flex flex-col shadow-2xl"
+            >
+              {/* Minimal Top Close Bar */}
+              <div className="flex items-center justify-end px-5 pt-4 pb-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="p-2 text-[#5E524E] hover:text-[#1C0E0B] transition-colors cursor-pointer"
+                >
+                  <X className="w-6 h-6" strokeWidth={1.6} />
+                </button>
+              </div>
+
+              {/* Scrollable Visual Category Thumbnail Sections */}
+              <div className="flex-1 overflow-y-auto px-5 sm:px-6 pb-8 space-y-8">
+                {VISUAL_MENU_SECTIONS.map((section) => (
+                  <div key={section.title}>
+                    <h3 className="text-[14px] font-bold tracking-[0.14em] uppercase text-[#4B3D39] mb-4">
+                      {section.title}
+                    </h3>
+
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-3 gap-y-5">
+                      {section.items.map((item) => (
+                        <a
+                          key={item.label}
+                          href={section.target}
+                          onClick={() => {
+                            onSelectCategory?.(item.filter);
+                            setMenuOpen(false);
+                          }}
+                          className="group flex flex-col items-center text-center"
+                        >
+                          <div className="w-full aspect-[3/3.65] rounded-[8px] overflow-hidden bg-[#F3ECE3]">
+                            <img
+                              src={item.image}
+                              alt={item.label}
+                              style={item.pos ? { objectPosition: item.pos } : undefined}
+                              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-106"
+                            />
+                          </div>
+                          <span className="mt-2 text-[11.5px] font-medium text-[#3D312E] leading-[1.3] group-hover:text-[#4E0F1B] transition-colors">
+                            {item.label}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Subtle Sticky Bottom Utility */}
+              <div className="px-5 py-3.5 bg-[#FAF6F0] border-t border-[#ECE2D4] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenStores();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#4E0F1B] text-[#F5E7CE] text-[11px] font-semibold tracking-[0.14em] uppercase hover:bg-[#661626] transition-colors cursor-pointer"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#DFBD80]" />
+                  <span>{pincode ? `Delivering to ${pincode}` : 'Boutique Locator & Pincode'}</span>
+                </button>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

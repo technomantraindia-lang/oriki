@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-espresso: #140B09;
+  --color-espresso-light: #241410;
+  --color-maroon: #4A1219;
+  --color-maroon-deep: #320B10;
+  --color-maroon-rich: #5C1620;
+  --color-gold: #C89B54;
+  --color-gold-soft: #DFBD80;
+  --color-cream: #F3E4C9;
+  --color-cream-hover: #ECD6AE;
+  --color-ivory: #FAF6F0;
+  --color-parchment: #F3ECE2;
+  --color-sand: #E6DACB;
+  --color-ink: #231714;
+  --color-ink-muted: #6B5852;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+  }
+
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gold underline micro-interaction */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, #C89B54, #7A1B24);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link-underline:hover::after {
+  width: 100%;
+}
+
+/* Balanced cinematic hero scrim: lets warm sandstone arches breathe across the center */
+.hero-vignette {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 9, 7, 0.84) 0%,
+    rgba(26, 10, 8, 0.56) 30%,
+    rgba(26, 10, 8, 0.18) 52%,
+    rgba(26, 10, 8, 0.02) 72%,
+    rgba(20, 9, 7, 0.18) 100%
+  );
+}
+
+.hero-bottom-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 10, 8, 0.22) 0%,
+    rgba(20, 10, 8, 0) 22%,
+    rgba(20, 10, 8, 0) 68%,
+    rgba(20, 10, 8, 0.68) 100%
+  );
+}
+
+@media (max-width: 768px) {
+  .hero-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 10, 8, 0.12) 0%,
+      rgba(20, 10, 8, 0.34) 44%,
+      rgba(22, 9, 8, 0.9) 76%,
+      rgba(20, 9, 8, 0.96) 100%
+    );
+  }
+}
+
+/* Warm heritage mid-banner gradient */
+.heritage-vignette {
+  background: linear-gradient(
+    90deg,
+    rgba(36, 10, 13, 0.92) 0%,
+    rgba(36, 10, 13, 0.72) 34%,
+    rgba(36, 10, 13, 0.22) 56%,
+    rgba(36, 10, 13, 0.04) 100%
+  );
+}
+
+@media (max-width: 768px) {
+  .heritage-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(36, 10, 13, 0.15) 0%,
+      rgba(36, 10, 13, 0.84) 62%,
+      rgba(36, 10, 13, 0.95) 100%
+    );
+  }
+}
+
+/* Luxury progress bar animation for hero slide tabs */
+@keyframes heroProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.hero-progress-fill {
+  animation: heroProgress 4.5s linear forwards;
+}
+
+/* Soft ornamental divider diamond */
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.ornament-rule::before,
+.ornament-rule::after {
+  content: "";
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #C89B54);
+}
+.ornament-rule::after {
+  background: linear-gradient(90deg, #C89B54, transparent);
+}
