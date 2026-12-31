@@ -10,7 +10,6 @@ import OccasionSection from './components/OccasionSection';
 import HeritageBanner from './components/HeritageBanner';
 import TrendingProducts from './components/TrendingProducts';
 import TrustStrip from './components/TrustStrip';
-import CraftsmanshipBanner from './components/CraftsmanshipBanner';
 import TestimonialsSection from './components/TestimonialsSection';
 import NewsletterAndStores from './components/NewsletterAndStores';
 import ProductDetailPage from './components/ProductDetailPage';
@@ -360,7 +359,6 @@ export default function App() {
               />
               <HeritageBanner />
               <TrustStrip />
-              <CraftsmanshipBanner onOpenStores={() => setStoreOpen(true)} />
               <TestimonialsSection />
               <NewsletterAndStores onOpenStores={() => setStoreOpen(true)} />
             </>

@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
-import { MapPin, ArrowRight, Phone, Sparkles } from 'lucide-react';
-import { STORES } from '../data/catalog';
+import { ArrowRight, Phone, Sparkles } from 'lucide-react';
 
 function FiligreeSphere({ className = '' }) {
   return (
@@ -105,54 +104,8 @@ function FiligreeSphere({ className = '' }) {
 
 export default function NewsletterAndStores({ onOpenStores }) {
   return (
-    <section id="stores" className="py-16 sm:py-24 bg-[#FAF6F0]">
-      <div className="max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-14 space-y-16 sm:space-y-20">
-        {/* Flagship Salons */}
-        <div>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <p className="text-[11px] font-medium tracking-[0.28em] uppercase text-[#8F6C3A] mb-2">
-                Experience In Person
-              </p>
-              <h2 className="font-serif text-[36px] sm:text-[46px] text-[#1C0E0B] leading-[1.06]">
-                Our Flagship <span className="italic text-[#4A1219]">Boutiques</span>
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenStores}
-              className="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-[#231714] hover:text-[#4A1219] border-b border-[#C89B54] pb-1 w-fit cursor-pointer"
-            >
-              Book an Appointment
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {STORES.map((store) => (
-              <div
-                key={store.city}
-                className="p-5 rounded-xl bg-[#F2EAE0]/80 border border-[#E6DACB] hover:border-[#C89B54] transition-colors"
-              >
-                <div className="flex items-center gap-2 text-[#8F6C3A] mb-2">
-                  <MapPin className="w-3.5 h-3.5" />
-                  <span className="text-[10px] tracking-[0.18em] uppercase font-medium">
-                    Boutique
-                  </span>
-                </div>
-                <h3 className="font-serif text-[24px] text-[#1C0E0B] leading-tight">
-                  {store.city}
-                </h3>
-                <p className="text-xs text-[#6B5852] mt-1">{store.area}</p>
-                <p className="text-[11px] text-[#9A7744] mt-3 pt-3 border-t border-[#E6DACB]">
-                  {store.hours}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
+    <section id="stores" className="pt-8 pb-16 sm:pt-10 sm:pb-24 bg-[#FAF6F0]">
+      <div className="max-w-[1800px] mx-auto px-5 sm:px-8 lg:px-14">
         {/* Luxury Outer Banner — Exact Reference Architecture in Oriki Maroon & Gold Theme */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
