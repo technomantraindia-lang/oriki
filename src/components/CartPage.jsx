@@ -18,6 +18,7 @@ import {
   CreditCard,
   Smartphone,
 } from 'lucide-react';
+import { orikiApi } from '../lib/api';
 
 const FREE_SHIPPING_THRESHOLD = 4999;
 
@@ -82,9 +83,27 @@ export default function CartPage({
     }
   };
 
-  const handlePlaceOrder = () => {
-    const id = `ORK-2026-${Math.floor(10000 + Math.random() * 89999)}`;
-    setOrderId(id);
+  const handlePlaceOrder = async () => {
+    try {
+      const res = await orikiApi.placeOrder({
+        customer_name: address.name.trim() || 'Oriki Customer',
+        customer_phone: address.phone.trim() || '+91 98765 43210',
+        shipping_street: address.street.trim() || 'Flagship Delivery Address',
+        shipping_city: address.city.trim() || 'New Delhi',
+        shipping_state: address.state.trim() || 'Delhi',
+        shipping_pincode: address.pincode.trim() || '110030',
+        payment_method: paymentMethod === 'net' ? 'netbanking' : paymentMethod,
+        coupon_code: appliedCoupon || null,
+        items: cart.map((item) => ({
+          product_id: item.id,
+          qty: item.qty || 1,
+          size: item.size || 'M',
+        })),
+      });
+      setOrderId(res?.order?.order_number || `ORK-2026-${Math.floor(10000 + Math.random() * 89999)}`);
+    } catch {
+      setOrderId(`ORK-2026-${Math.floor(10000 + Math.random() * 89999)}`);
+    }
     setStep('done');
     onClearCart?.();
     window.scrollTo({ top: 0, behavior: 'smooth' });

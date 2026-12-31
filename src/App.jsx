@@ -15,6 +15,8 @@ import NewsletterAndStores from './components/NewsletterAndStores';
 import ProductDetailPage from './components/ProductDetailPage';
 import CartPage from './components/CartPage';
 import AuthPage from './components/AuthPage';
+import AccountDashboard from './components/AccountDashboard';
+import { orikiApi } from './lib/api';
 import Footer from './components/Footer';
 import FlyToBagLayer, { AddedToBagToast } from './components/FlyToBagLayer';
 import {
@@ -64,6 +66,7 @@ export default function App() {
   }, []);
 
   const handleLogout = useCallback(() => {
+    orikiApi.logout().catch(() => {});
     setUser(null);
     try {
       localStorage.removeItem('oriki-user');
@@ -266,17 +269,32 @@ export default function App() {
   if (authPageOpen) {
     return (
       <MotionConfig reducedMotion="user">
-        <AuthPage
-          user={user}
-          onAuthSuccess={handleAuthSuccess}
-          onLogout={handleLogout}
-          onBack={closeToHome}
-          onOpenWishlist={() => {
-            closeToHome();
-            setWishlistOpen(true);
-          }}
-          onOpenCart={openCartPage}
-        />
+        {user ? (
+          <AccountDashboard
+            user={user}
+            cartCount={cartCount}
+            wishlistIds={wishlistIds}
+            onUpdateUser={handleAuthSuccess}
+            onToggleWishlist={toggleWishlist}
+            onAddToCart={(p) => commitToCart(p)}
+            onViewProduct={openProductDetail}
+            onOpenCart={openCartPage}
+            onBack={closeToHome}
+            onLogout={handleLogout}
+          />
+        ) : (
+          <AuthPage
+            user={user}
+            onAuthSuccess={handleAuthSuccess}
+            onLogout={handleLogout}
+            onBack={closeToHome}
+            onOpenWishlist={() => {
+              closeToHome();
+              setWishlistOpen(true);
+            }}
+            onOpenCart={openCartPage}
+          />
+        )}
       </MotionConfig>
     );
   }
@@ -327,6 +345,7 @@ export default function App() {
           ) : selectedProduct ? (
             <ProductDetailPage
               product={selectedProduct}
+              user={user}
               wishlistIds={wishlistIds}
               onToggleWishlist={toggleWishlist}
               onAddToCart={addToCart}
@@ -334,6 +353,7 @@ export default function App() {
               onSelectProduct={openProductDetail}
               onBack={closeProductDetail}
               onOpenStores={() => setStoreOpen(true)}
+              onOpenAccount={openAuthPage}
             />
           ) : (
             <>

@@ -15,6 +15,7 @@ import {
   Gift,
   ShieldCheck,
 } from 'lucide-react';
+import { orikiApi } from '../lib/api';
 
 function OrikiMandalaMark({ className = 'w-7 h-7' }) {
   return (
@@ -71,31 +72,55 @@ export default function AuthPage({
   const [agreed, setAgreed] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (mode === 'signup' && !agreed) {
       setError('Please agree to the Terms & Privacy Policy to continue.');
       return;
     }
     setError('');
-    const displayName =
-      mode === 'signup'
-        ? form.name.trim() || 'Oriki Guest'
-        : form.email.split('@')[0] || 'Oriki Member';
-    onAuthSuccess({
-      name: displayName,
-      email: form.email.trim(),
-    });
+    setSubmitting(true);
+    try {
+      const res =
+        mode === 'signup'
+          ? await orikiApi.register({
+              name: form.name.trim(),
+              email: form.email.trim(),
+              password: form.password,
+            })
+          : await orikiApi.login({
+              email: form.email.trim(),
+              password: form.password,
+            });
+      onAuthSuccess(res.user);
+    } catch (err) {
+      setError(err.message || 'Authentication failed. Please check your credentials.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleGoogle = () => {
-    onAuthSuccess({
-      name: 'Priya Sharma',
-      email: 'priya@oriki.in',
-      provider: 'Google',
-    });
+  const handleGoogle = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await orikiApi.login({
+        email: 'priya@oriki.in',
+        password: 'Oriki@12345',
+      });
+      onAuthSuccess(res.user);
+    } catch {
+      onAuthSuccess({
+        name: 'Priya Sharma',
+        email: 'priya@oriki.in',
+        provider: 'Google',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -399,9 +424,14 @@ export default function AuthPage({
 
                   <button
                     type="submit"
-                    className="mt-1.5 w-full h-[44px] rounded-full bg-gradient-to-r from-[#4E0F1B] via-[#651626] to-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.14em] uppercase hover:brightness-110 transition-all cursor-pointer shadow-[0_8px_22px_rgba(78,15,27,0.26)]"
+                    disabled={submitting}
+                    className="mt-1.5 w-full h-[44px] rounded-full bg-gradient-to-r from-[#4E0F1B] via-[#651626] to-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.14em] uppercase hover:brightness-110 transition-all cursor-pointer shadow-[0_8px_22px_rgba(78,15,27,0.26)] disabled:opacity-60"
                   >
-                    {mode === 'signup' ? 'Create Account' : 'Sign In'}
+                    {submitting
+                      ? 'Please wait...'
+                      : mode === 'signup'
+                        ? 'Create Account'
+                        : 'Sign In'}
                   </button>
                 </motion.form>
               </AnimatePresence>

@@ -19,9 +19,11 @@ import {
   Plus,
   Minus,
   MessageCircle,
+  Lock,
 } from 'lucide-react';
 import { PRODUCTS } from '../data/catalog';
 import { JharokhaProductCard } from './TrendingProducts';
+import { orikiApi } from '../lib/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
@@ -93,6 +95,7 @@ const COLOR_NAMES = {
 
 export default function ProductDetailPage({
   product,
+  user,
   wishlistIds,
   onToggleWishlist,
   onAddToCart,
@@ -100,6 +103,7 @@ export default function ProductDetailPage({
   onSelectProduct,
   onBack,
   onOpenStores,
+  onOpenAccount,
 }) {
   const gallery = [
     { src: product.image, pos: product.imagePosition || '50% 18%', label: 'Full Look' },
@@ -121,6 +125,14 @@ export default function ProductDetailPage({
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 30 });
   const [isZooming, setIsZooming] = useState(false);
 
+  // Live product reviews + login-gated review form state
+  const [reviewsList, setReviewsList] = useState(PRODUCT_REVIEWS);
+  const [revRating, setRevRating] = useState(5);
+  const [revCity, setRevCity] = useState('');
+  const [revText, setRevText] = useState('');
+  const [revSubmitting, setRevSubmitting] = useState(false);
+  const [revMsg, setRevMsg] = useState(null);
+
   useEffect(() => {
     setActiveImg(0);
     setSelectedColor(product.colors[0]);
@@ -128,8 +140,59 @@ export default function ProductDetailPage({
     setQty(1);
     setPinResult(null);
     setActiveTab('description');
+    setRevMsg(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Load real MySQL reviews for this product
+    orikiApi
+      .getReviews({ product_id: product.id })
+      .then((res) => {
+        const dbReviews = (res?.data || []).map((r) => ({
+          name: r.author_name,
+          city: r.location || 'Verified Buyer',
+          text: r.quote,
+          rating: r.rating,
+        }));
+        setReviewsList([...dbReviews, ...PRODUCT_REVIEWS]);
+      })
+      .catch(() => setReviewsList(PRODUCT_REVIEWS));
   }, [product]);
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!user || revText.trim().length < 10) {
+      setRevMsg({ ok: false, text: 'Please write at least 10 characters for your review.' });
+      return;
+    }
+    setRevSubmitting(true);
+    setRevMsg(null);
+    try {
+      await orikiApi.submitReview({
+        product_id: product.id,
+        author_name: user.name,
+        location: revCity.trim() || 'India',
+        rating: revRating,
+        quote: revText.trim(),
+      });
+      setReviewsList((prev) => [
+        {
+          name: user.name,
+          city: revCity.trim() || 'India',
+          text: revText.trim(),
+          rating: revRating,
+        },
+        ...prev,
+      ]);
+      setRevText('');
+      setRevCity('');
+      setRevRating(5);
+      setRevMsg({ ok: true, text: 'Thank you! Your review has been published.' });
+    } catch (err) {
+      setRevMsg({ ok: false, text: err.message || 'Could not submit review. Please sign in again.' });
+    } finally {
+      setRevSubmitting(false);
+    }
+  };
 
   const unitPrice = product.price;
   const discount = Math.round(
@@ -587,7 +650,7 @@ export default function ProductDetailPage({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative py-4 sm:py-5 text-center sm:text-left text-[10.5px] sm:text-[12px] font-semibold tracking-[0.08em] sm:tracking-[0.16em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative py-4 sm:py-5 text-center sm:text-left text-[10.5px] sm:text-[12px] font-semibold tracking-[0.08em] sm:tracking-[0.16em] uppercase whitespace-nowrap transition-colors cursor-pointer outline-none focus:outline-none ${
                     active ? 'text-[#4E0F1B]' : 'text-[#8C7A71] hover:text-[#1C0E0B]'
                   }`}
                 >
@@ -713,26 +776,126 @@ export default function ProductDetailPage({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22 }}
-                    className="space-y-4"
+                    className="space-y-6"
                   >
-                    {PRODUCT_REVIEWS.map((r) => (
-                      <div key={r.name} className="pb-4 border-b border-[#EFE6DA] last:border-0">
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="font-serif text-[19px] font-semibold text-[#4E0F1B]">
-                              {r.name}
-                            </span>
-                            <span className="text-[11.5px] text-[#8E7A71]">· {r.city}</span>
+                    {/* Login-Gated Write a Review Box */}
+                    {user ? (
+                      <form
+                        onSubmit={handleSubmitReview}
+                        className="rounded-2xl bg-[#FCF9F4] border border-[#E4D3BA] p-5 space-y-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-serif text-[22px] font-semibold text-[#4E0F1B] leading-none">
+                              Write a Review
+                            </h3>
+                            <p className="text-[12px] text-[#7A665E] mt-1">
+                              Posting as <strong className="text-[#4E0F1B]">{user.name}</strong>
+                            </p>
                           </div>
-                          <div className="flex items-center gap-0.5">
-                            {Array.from({ length: r.rating }).map((_, i) => (
-                              <Star key={i} className="w-3.5 h-3.5 fill-[#C89B54] text-[#C89B54]" />
+
+                          {/* Interactive Star Selector */}
+                          <div className="flex items-center gap-1" role="group" aria-label="Select rating">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() => setRevRating(star)}
+                                aria-label={`Rate ${star} stars`}
+                                className="p-0.5 cursor-pointer transition-transform hover:scale-110"
+                              >
+                                <Star
+                                  className={`w-5 h-5 ${
+                                    star <= revRating
+                                      ? 'fill-[#C89B54] text-[#C89B54]'
+                                      : 'text-[#D6C5AF]'
+                                  }`}
+                                />
+                              </button>
                             ))}
                           </div>
                         </div>
-                        <p className="text-[13.5px] text-[#5B4740] leading-relaxed">{r.text}</p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <input
+                            type="text"
+                            value={revCity}
+                            onChange={(e) => setRevCity(e.target.value)}
+                            placeholder="Your city (e.g. Jaipur)"
+                            className="h-10 px-3.5 rounded-xl bg-white border border-[#DFCEB5] text-[13px] focus:outline-none focus:border-[#4E0F1B]"
+                          />
+                          <input
+                            type="text"
+                            required
+                            minLength={10}
+                            value={revText}
+                            onChange={(e) => setRevText(e.target.value)}
+                            placeholder="Share your experience with fabric, fit & look..."
+                            className="sm:col-span-2 h-10 px-3.5 rounded-xl bg-white border border-[#DFCEB5] text-[13px] focus:outline-none focus:border-[#4E0F1B]"
+                          />
+                        </div>
+
+                        {revMsg && (
+                          <p className={`text-[12.5px] font-medium ${revMsg.ok ? 'text-[#065F46]' : 'text-[#991B1B]'}`}>
+                            {revMsg.text}
+                          </p>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={revSubmitting}
+                          className="px-6 py-2.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[11px] font-semibold tracking-[0.14em] uppercase hover:bg-[#661626] disabled:opacity-60 transition-colors cursor-pointer"
+                        >
+                          {revSubmitting ? 'Publishing...' : 'Submit Review'}
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="rounded-2xl bg-[#FCF9F4] border border-dashed border-[#D9BE95] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                          <span className="w-9 h-9 rounded-full bg-[#FAF1DF] border border-[#DFC493] flex items-center justify-center shrink-0">
+                            <Lock className="w-4 h-4 text-[#4E0F1B]" />
+                          </span>
+                          <div>
+                            <p className="font-serif text-[20px] font-semibold text-[#4E0F1B] leading-tight">
+                              Sign in to write a review
+                            </p>
+                            <p className="text-[12.5px] text-[#7A665E]">
+                              Only logged-in Oriki members can share verified product reviews.
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={onOpenAccount}
+                          className="shrink-0 px-6 py-2.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[11px] font-semibold tracking-[0.14em] uppercase hover:bg-[#661626] transition-colors cursor-pointer"
+                        >
+                          Sign In to Review
+                        </button>
                       </div>
-                    ))}
+                    )}
+
+                    {/* Published Reviews List */}
+                    <div className="space-y-4">
+                      {reviewsList.map((r, idx) => (
+                        <div key={`${r.name}-${idx}`} className="pb-4 border-b border-[#EFE6DA] last:border-0">
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <div className="flex items-center gap-2">
+                              <span className="font-serif text-[19px] font-semibold text-[#4E0F1B]">
+                                {r.name}
+                              </span>
+                              <span className="text-[11.5px] text-[#8E7A71]">· {r.city}</span>
+                            </div>
+                            <div className="flex items-center gap-0.5">
+                              {Array.from({ length: r.rating }).map((_, i) => (
+                                <Star key={i} className="w-3.5 h-3.5 fill-[#C89B54] text-[#C89B54]" />
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-[13.5px] text-[#5B4740] leading-relaxed">{r.text}</p>
+                        </div>
+                      ))}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
