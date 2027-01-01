@@ -39,14 +39,15 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Categories
+        // Categories (matches storefront CategorySection order & images)
         $categories = [
             ['slug' => 'sarees', 'name' => 'Sarees', 'subtitle' => 'Banarasi, Silk & Organza', 'count_label' => '420+ Styles', 'image' => '/images/cat-sarees.jpg', 'sort_order' => 1],
-            ['slug' => 'lehengas', 'name' => 'Lehengas', 'subtitle' => 'Bridal, Velvet & Festive', 'count_label' => '260+ Styles', 'image' => '/images/cat-lehengas.jpg', 'sort_order' => 2],
-            ['slug' => 'suits', 'name' => 'Suits', 'subtitle' => 'Shararas & Floor-Length Anarkalis', 'count_label' => '310+ Styles', 'image' => '/images/cat-suits.jpg', 'sort_order' => 3],
-            ['slug' => 'kurtas', 'name' => 'Kurta Sets', 'subtitle' => 'Chanderi & Silk Sets', 'count_label' => '280+ Styles', 'image' => '/images/cat-kurtas.jpg', 'sort_order' => 4],
-            ['slug' => 'gowns', 'name' => 'Gowns', 'subtitle' => 'Draped & Cocktail Wear', 'count_label' => '140+ Styles', 'image' => '/images/cat-gowns.jpg', 'sort_order' => 5],
+            ['slug' => 'kurtas', 'name' => 'Kurta Sets', 'subtitle' => 'Chanderi & Silk Sets', 'count_label' => '280+ Styles', 'image' => '/images/cat-kurtas.jpg', 'sort_order' => 2],
+            ['slug' => 'suits', 'name' => 'Anarkali Suits', 'subtitle' => 'Shararas & Floor-Length Anarkalis', 'count_label' => '310+ Styles', 'image' => '/images/cat-suits.jpg', 'sort_order' => 3],
+            ['slug' => 'lehengas', 'name' => 'Lehengas', 'subtitle' => 'Bridal, Velvet & Festive', 'count_label' => '260+ Styles', 'image' => '/images/cat-lehengas.jpg', 'sort_order' => 4],
+            ['slug' => 'pure-silk-sarees', 'name' => 'Pure Silk Sarees', 'subtitle' => 'Handwoven Haldi & Festive Silks', 'count_label' => '180+ Styles', 'image' => '/images/occ-haldi.jpg', 'sort_order' => 5],
             ['slug' => 'bridal', 'name' => 'Bridal Edit', 'subtitle' => 'Trousseau & Custom Couture', 'count_label' => '115+ Styles', 'image' => '/images/cat-bridal.jpg', 'sort_order' => 6],
+            ['slug' => 'gowns', 'name' => 'Gowns', 'subtitle' => 'Draped & Cocktail Wear', 'count_label' => '140+ Styles', 'image' => '/images/cat-gowns.jpg', 'sort_order' => 7],
         ];
         $categoryMap = [];
         foreach ($categories as $cat) {

@@ -9,65 +9,33 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { orikiApi } from '../lib/api';
 
-const VISUAL_MENU_SECTIONS = [
-  {
-    title: 'SALE',
-    target: '#trending',
-    items: [
-      { label: 'Flat 50% Off', filter: 'All', image: '/images/occ-reception.jpg' },
-      { label: 'Flat 40% Off', filter: 'Suits', image: '/images/cat-suits.jpg' },
-      { label: 'Flat 30% Off', filter: 'Sarees', image: '/images/occ-haldi.jpg' },
-      { label: 'Sarees on Sale', filter: 'Sarees', image: '/images/cat-sarees.jpg' },
-      { label: 'Lehengas on Sale', filter: 'Lehengas', image: '/images/occ-sangeet.jpg' },
-      { label: 'Salwar Suits on Sale', filter: 'Suits', image: '/images/cat-kurtas.jpg' },
-    ],
-  },
-  {
-    title: 'SAREES',
-    target: '#trending',
-    items: [
-      { label: 'Wedding Sarees', filter: 'Sarees', image: '/images/cat-bridal.jpg' },
-      { label: 'Engagement Sarees', filter: 'Sarees', image: '/images/occ-mehendi.jpg' },
-      { label: 'Reception Sarees', filter: 'Sarees', image: '/images/occ-reception.jpg' },
-      { label: 'Haldi Sarees', filter: 'Sarees', image: '/images/occ-haldi.jpg' },
-      { label: 'Festive Sarees', filter: 'Sarees', image: '/images/cat-sarees.jpg' },
-      { label: 'Party Wear Sarees', filter: 'Sarees', image: '/images/cat-gowns.jpg' },
-      { label: 'Banarasi Silk', filter: 'Sarees', image: '/images/hero-saree.jpg', pos: '76% 18%' },
-      { label: 'Draped Sarees', filter: 'Gowns', image: '/images/occ-sangeet.jpg' },
-    ],
-  },
-  {
-    title: 'LEHENGAS',
-    target: '#trending',
-    items: [
-      { label: 'Bridal Lehengas', filter: 'Lehengas', image: '/images/cat-lehengas.jpg' },
-      { label: 'Mehendi Lehengas', filter: 'Lehengas', image: '/images/occ-mehendi.jpg' },
-      { label: 'Sangeet Lehengas', filter: 'Lehengas', image: '/images/occ-sangeet.jpg' },
-      { label: 'Royal Velvet', filter: 'Lehengas', image: '/images/cat-bridal.jpg' },
-    ],
-  },
-  {
-    title: 'SUITS & GOWNS',
-    target: '#trending',
-    items: [
-      { label: 'Anarkali Suits', filter: 'Suits', image: '/images/cat-suits.jpg' },
-      { label: 'Kurta Sets', filter: 'Suits', image: '/images/cat-kurtas.jpg' },
-      { label: 'Reception Gowns', filter: 'Gowns', image: '/images/cat-gowns.jpg' },
-      { label: 'Festive Anarkalis', filter: 'Suits', image: '/images/hero-anarkali.jpg', pos: '74% 18%' },
-    ],
-  },
-  {
-    title: 'OCCASIONS',
-    target: '#occasions',
-    items: [
-      { label: 'Haldi', filter: 'All', image: '/images/occ-haldi.jpg' },
-      { label: 'Mehendi', filter: 'All', image: '/images/occ-mehendi.jpg' },
-      { label: 'Sangeet', filter: 'All', image: '/images/occ-sangeet.jpg' },
-      { label: 'Reception', filter: 'All', image: '/images/occ-reception.jpg' },
-    ],
-  },
+const FALLBACK_MENU_CATEGORIES = [
+  { id: 'sarees', name: 'Sarees', image: '/images/cat-sarees.jpg' },
+  { id: 'kurtas', name: 'Kurta Sets', image: '/images/cat-kurtas.jpg' },
+  { id: 'suits', name: 'Anarkali Suits', image: '/images/cat-suits.jpg' },
+  { id: 'lehengas', name: 'Lehengas', image: '/images/cat-lehengas.jpg' },
+  { id: 'pure-silk-sarees', name: 'Pure Silk Sarees', image: '/images/occ-haldi.jpg' },
+  { id: 'bridal', name: 'Bridal Edit', image: '/images/cat-bridal.jpg' },
+  { id: 'gowns', name: 'Gowns', image: '/images/cat-gowns.jpg' },
 ];
+
+const FALLBACK_MENU_OCCASIONS = [
+  { id: 'haldi', name: 'Haldi', image: '/images/occ-haldi.jpg' },
+  { id: 'mehendi', name: 'Mehendi', image: '/images/occ-mehendi.jpg' },
+  { id: 'sangeet', name: 'Sangeet', image: '/images/occ-sangeet.jpg' },
+  { id: 'reception', name: 'Reception', image: '/images/occ-reception.jpg' },
+];
+
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/api\/?$/, '');
+
+function resolveCategoryImage(src) {
+  if (!src) return '/images/cat-sarees.jpg';
+  if (src.startsWith('http://') || src.startsWith('https://')) return src;
+  if (src.startsWith('/uploads/')) return `${API_ORIGIN}${src}`;
+  return src;
+}
 
 // Ornate symmetrical floral/lotus crest emblem matching the reference header balance
 function OrikiMandalaCrest({ className = 'w-9 h-9' }) {
@@ -109,11 +77,45 @@ export default function Header({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuCategories, setMenuCategories] = useState(FALLBACK_MENU_CATEGORIES);
+  const [menuOccasions, setMenuOccasions] = useState(FALLBACK_MENU_OCCASIONS);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 56);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    orikiApi
+      .getCategories()
+      .then((res) => {
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        if (rows.length === 0) return;
+        setMenuCategories(
+          rows.map((c, idx) => ({
+            id: c.id ?? c.slug ?? idx,
+            name: c.name,
+            image: resolveCategoryImage(c.image),
+          }))
+        );
+      })
+      .catch(() => {});
+
+    orikiApi
+      .getOccasions()
+      .then((res) => {
+        const rows = Array.isArray(res?.data) ? res.data : [];
+        if (rows.length === 0) return;
+        setMenuOccasions(
+          rows.map((o, idx) => ({
+            id: o.id ?? o.slug ?? idx,
+            name: o.name,
+            image: resolveCategoryImage(o.image),
+          }))
+        );
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -263,41 +265,77 @@ export default function Header({
                 </button>
               </div>
 
-              {/* Scrollable Visual Category Thumbnail Sections */}
+              {/* Live Categories + Shop by Occasion Grids */}
               <div className="flex-1 overflow-y-auto px-5 sm:px-6 pb-8 space-y-8">
-                {VISUAL_MENU_SECTIONS.map((section) => (
-                  <div key={section.title}>
-                    <h3 className="text-[14px] font-bold tracking-[0.14em] uppercase text-[#4B3D39] mb-4">
-                      {section.title}
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-[14px] font-bold tracking-[0.14em] uppercase text-[#4B3D39]">
+                      Categories
                     </h3>
-
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-x-3 gap-y-5">
-                      {section.items.map((item) => (
-                        <a
-                          key={item.label}
-                          href={section.target}
-                          onClick={() => {
-                            onSelectCategory?.(item.filter);
-                            setMenuOpen(false);
-                          }}
-                          className="group flex flex-col items-center text-center"
-                        >
-                          <div className="w-full aspect-[3/3.65] rounded-[8px] overflow-hidden bg-[#F3ECE3]">
-                            <img
-                              src={item.image}
-                              alt={item.label}
-                              style={item.pos ? { objectPosition: item.pos } : undefined}
-                              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-106"
-                            />
-                          </div>
-                          <span className="mt-2 text-[11.5px] font-medium text-[#3D312E] leading-[1.3] group-hover:text-[#4E0F1B] transition-colors">
-                            {item.label}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
+                    <span className="text-[11px] font-semibold text-[#9A7440]">
+                      {menuCategories.length} collections
+                    </span>
                   </div>
-                ))}
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3.5 gap-y-5">
+                    {menuCategories.map((cat) => (
+                      <a
+                        key={cat.id}
+                        href="#trending"
+                        onClick={() => {
+                          onSelectCategory?.(cat.name);
+                          setMenuOpen(false);
+                        }}
+                        className="group flex flex-col items-center text-center"
+                      >
+                        <div className="w-full aspect-[3/3.65] rounded-[10px] overflow-hidden bg-[#F3ECE3] border border-[#EDE2D4]">
+                          <img
+                            src={cat.image}
+                            alt={cat.name}
+                            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-106"
+                          />
+                        </div>
+                        <span className="mt-2.5 text-[12px] font-semibold text-[#3D312E] leading-[1.3] group-hover:text-[#4E0F1B] transition-colors">
+                          {cat.name}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Shop by Occasion */}
+                <div className="pt-6 border-t border-[#EFE6DA]">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-[14px] font-bold tracking-[0.14em] uppercase text-[#4B3D39]">
+                      Shop by Occasion
+                    </h3>
+                    <span className="text-[11px] font-semibold text-[#9A7440]">
+                      {menuOccasions.length} edits
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-5">
+                    {menuOccasions.map((occ) => (
+                      <a
+                        key={occ.id}
+                        href="#occasions"
+                        onClick={() => setMenuOpen(false)}
+                        className="group flex flex-col items-center text-center"
+                      >
+                        <div className="w-full aspect-[3/3.65] rounded-[10px] overflow-hidden bg-[#F3ECE3] border border-[#EDE2D4]">
+                          <img
+                            src={occ.image}
+                            alt={occ.name}
+                            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-106"
+                          />
+                        </div>
+                        <span className="mt-2 text-[12px] font-semibold text-[#3D312E] leading-[1.3] group-hover:text-[#4E0F1B] transition-colors">
+                          {occ.name}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* Subtle Sticky Bottom Utility */}

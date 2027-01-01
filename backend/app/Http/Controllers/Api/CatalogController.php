@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Occasion;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Setting;
 use App\Models\Store;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -95,7 +96,13 @@ class CatalogController extends Controller
             'products' => $products,
             'reviews' => $reviews,
             'stores' => $stores,
+            'settings' => Setting::publicPayload(),
         ]);
+    }
+
+    public function settings(): JsonResponse
+    {
+        return response()->json(Setting::publicPayload());
     }
 
     public function categories(): JsonResponse

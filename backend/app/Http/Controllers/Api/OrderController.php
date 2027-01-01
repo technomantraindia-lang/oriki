@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +55,13 @@ class OrderController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        if (Setting::isMaintenanceMode()) {
+            return response()->json([
+                'message' => Setting::maintenanceMessage(),
+                'maintenance_mode' => true,
+            ], 503);
+        }
+
         $data = $request->validate([
             'customer_name' => ['required', 'string', 'max:120'],
             'customer_email' => ['nullable', 'email', 'max:160'],
@@ -72,7 +80,9 @@ class OrderController extends Controller
             'items.*.color' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $order = DB::transaction(function () use ($data, $request) {
+        $authUser = $request->user('sanctum') ?? $request->user();
+
+        $order = DB::transaction(function () use ($data, $authUser) {
             $subtotal = 0;
             $preparedItems = [];
 
@@ -116,9 +126,9 @@ class OrderController extends Controller
 
             $order = Order::create([
                 'order_number' => $orderNumber,
-                'user_id' => $request->user()?->id,
+                'user_id' => $authUser?->id,
                 'customer_name' => $data['customer_name'],
-                'customer_email' => $data['customer_email'] ?? $request->user()?->email,
+                'customer_email' => $data['customer_email'] ?? $authUser?->email,
                 'customer_phone' => $data['customer_phone'],
                 'shipping_street' => $data['shipping_street'],
                 'shipping_city' => $data['shipping_city'],
@@ -153,8 +163,8 @@ class OrderController extends Controller
                 }
             }
 
-            if ($request->user()) {
-                $request->user()->cartItems()->delete();
+            if ($authUser) {
+                $authUser->cartItems()->delete();
             }
 
             return $order->load('items');
@@ -184,5 +194,47 @@ class OrderController extends Controller
             ->firstOrFail();
 
         return response()->json(['data' => $order]);
+    }
+
+    public function cancel(Request $request, string $orderNumber): JsonResponse
+    {
+        $order = Order::with('items')
+            ->where('order_number', strtoupper($orderNumber))
+            ->firstOrFail();
+
+        abort_unless($order->user_id === $request->user()->id, 403, 'You can only cancel your own orders.');
+
+        if ($order->order_status === 'cancelled') {
+            return response()->json([
+                'message' => 'This order is already cancelled.',
+            ], 422);
+        }
+
+        if (in_array($order->order_status, ['shipped', 'delivered'], true)) {
+            return response()->json([
+                'message' => 'Shipped or delivered orders cannot be cancelled.',
+            ], 422);
+        }
+
+        if ($order->created_at->copy()->addHours(24)->isPast()) {
+            return response()->json([
+                'message' => 'Orders can only be cancelled within 24 hours of placing.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($order) {
+            $order->update(['order_status' => 'cancelled']);
+
+            foreach ($order->items as $item) {
+                if ($item->product_id) {
+                    Product::where('id', $item->product_id)->increment('stock', $item->quantity);
+                }
+            }
+        });
+
+        return response()->json([
+            'message' => "Order {$order->order_number} has been cancelled.",
+            'data' => $order->fresh('items'),
+        ]);
     }
 }

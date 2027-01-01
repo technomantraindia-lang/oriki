@@ -127,6 +127,16 @@ class AdminController extends Controller
             'payment_status' => ['sometimes', 'in:pending,paid,failed'],
         ]);
 
+        if (in_array($order->order_status, ['cancelled', 'delivered'], true) && isset($data['order_status']) && $data['order_status'] !== $order->order_status) {
+            return response()->json([
+                'message' => ucfirst($order->order_status).' orders have a fixed status and cannot be changed.',
+            ], 422);
+        }
+
+        if (($data['order_status'] ?? null) === 'delivered' && $order->payment_status === 'pending') {
+            $data['payment_status'] = 'paid';
+        }
+
         $order->update($data);
 
         return response()->json([

@@ -52,6 +52,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->isSuspended()) {
+            return response()->json([
+                'message' => 'Your account has been suspended. Please contact support.',
+            ], 403);
+        }
+
         $token = $user->createToken('oriki-web')->plainTextToken;
 
         return response()->json([
@@ -63,6 +69,14 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
+        if ($request->user()->isSuspended()) {
+            $request->user()->tokens()->delete();
+
+            return response()->json([
+                'message' => 'Your account has been suspended. Please contact support.',
+            ], 403);
+        }
+
         return response()->json([
             'user' => $this->formatUser($request->user()),
         ]);
@@ -101,6 +115,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'role' => $user->role,
+            'is_suspended' => (bool) $user->is_suspended,
         ];
     }
 }

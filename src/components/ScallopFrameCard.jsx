@@ -24,6 +24,7 @@ export default function ScallopFrameCard({
   index = 0,
   sublabel,
   badge,
+  inMarquee = false,
 }) {
   const rawId = useId().replace(/:/g, '');
   const clipId = `scallop-clip-${rawId}`;
@@ -33,11 +34,15 @@ export default function ScallopFrameCard({
     <motion.a
       href={href}
       onClick={onClick}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, delay: index * 0.055 }}
-      className="group flex flex-col items-center text-center shrink-0 w-[175px] sm:w-[215px] lg:w-full"
+      initial={inMarquee ? false : { opacity: 0, y: 18 }}
+      whileInView={inMarquee ? undefined : { opacity: 1, y: 0 }}
+      viewport={inMarquee ? undefined : { once: true, amount: 0.15 }}
+      transition={inMarquee ? undefined : { duration: 0.5, delay: index * 0.055 }}
+      className={`group flex flex-col items-center text-center shrink-0 ${
+        inMarquee
+          ? 'w-[175px] sm:w-[210px] lg:w-[232px]'
+          : 'w-[175px] sm:w-[215px] lg:w-full'
+      }`}
     >
       {/* Ornate Scalloped Gold Mirror Frame */}
       <div className="relative w-full aspect-[220/264] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 drop-shadow-[0_10px_22px_rgba(68,42,16,0.12)] group-hover:drop-shadow-[0_16px_28px_rgba(160,118,52,0.28)]">

@@ -23,6 +23,7 @@ Route::get('/products', [CatalogController::class, 'products']);
 Route::get('/products/{identifier}', [CatalogController::class, 'showProduct']);
 Route::get('/stores', [CatalogController::class, 'stores']);
 Route::get('/reviews', [CatalogController::class, 'reviews']);
+Route::get('/settings', [CatalogController::class, 'settings']);
 Route::post('/appointments', [CatalogController::class, 'bookAppointment']);
 Route::get('/pincode/{pincode}', [CatalogController::class, 'checkPincode']);
 
@@ -61,6 +62,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // My Orders
     Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders/{orderNumber}/cancel', [OrderController::class, 'cancel']);
 
     // Admin Management API
     Route::prefix('admin')->group(function () {

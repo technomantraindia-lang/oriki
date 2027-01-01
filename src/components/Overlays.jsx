@@ -121,7 +121,7 @@ export function SearchModal({ open, onClose, onAddToCart }) {
   );
 }
 
-export function CartDrawer({ open, onClose, cart, onUpdateQty, onRemove, onCheckout }) {
+export function CartDrawer({ open, onClose, cart, maintenance, onUpdateQty, onRemove, onCheckout }) {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
@@ -250,14 +250,20 @@ export function CartDrawer({ open, onClose, cart, onUpdateQty, onRemove, onCheck
                     ₹{subtotal.toLocaleString('en-IN')}
                   </span>
                 </div>
+                {maintenance?.enabled && (
+                  <div className="mb-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 text-[11.5px] font-medium text-[#991B1B] leading-snug">
+                    {maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.'}
+                  </div>
+                )}
                 <button
+                  disabled={Boolean(maintenance?.enabled)}
                   onClick={() => {
                     onClose();
                     onCheckout?.();
                   }}
-                  className="w-full py-3.5 rounded-full bg-[#140B09] text-[#F3E4C9] font-serif text-[19px] hover:bg-[#4A1219] transition-colors cursor-pointer"
+                  className="w-full py-3.5 rounded-full bg-[#140B09] text-[#F3E4C9] font-serif text-[19px] hover:bg-[#4A1219] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
-                  View Full Bag & Checkout
+                  {maintenance?.enabled ? 'Ordering Paused' : 'View Full Bag & Checkout'}
                 </button>
               </div>
             )}

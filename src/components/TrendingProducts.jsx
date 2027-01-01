@@ -305,27 +305,6 @@ export default function TrendingProducts({
           <h2 className="font-serif text-[40px] sm:text-[54px] font-normal text-[#1C0E0B] leading-[1.02]">
             Our <span className="italic text-[#4E0F1B]">Bestsellers</span>
           </h2>
-
-          {/* Refined Category Tabs */}
-          <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full pb-1">
-            {TABS.map((tab) => {
-              const isActive = activeFilter === tab;
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => onFilterChange(tab)}
-                  className={`px-5 py-1.5 rounded-full text-[11px] font-semibold tracking-[0.14em] uppercase transition-all shrink-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#C89B54] ${
-                    isActive
-                      ? 'bg-[#4E0F1B] text-[#FAF1E4] shadow-sm'
-                      : 'bg-white text-[#5D463D] border border-[#E6D7C5] hover:border-[#C89B54] hover:text-[#4E0F1B]'
-                  }`}
-                >
-                  {tab}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Seamless Jharokha Top-Arch Product Cards Grid (strictly 1 card/row on mobile) */}

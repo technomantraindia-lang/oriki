@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
@@ -10,21 +10,34 @@ import {
   ShieldCheck,
   Truck,
   RefreshCw,
-  Tag,
   Check,
   ShoppingBag,
   Landmark,
   Banknote,
   CreditCard,
   Smartphone,
+  MapPin,
 } from 'lucide-react';
 import { orikiApi } from '../lib/api';
 
 const FREE_SHIPPING_THRESHOLD = 4999;
+const ADDRESS_STORAGE_PREFIX = 'oriki-addresses-';
+
+function loadSavedAddresses(email) {
+  try {
+    const raw = localStorage.getItem(`${ADDRESS_STORAGE_PREFIX}${email || 'guest'}`);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function CartPage({
   cart,
+  user,
   wishlistIds,
+  maintenance,
   onUpdateQty,
   onRemove,
   onToggleWishlist,
@@ -33,11 +46,11 @@ export default function CartPage({
   onContinueShopping,
 }) {
   const [step, setStep] = useState('bag'); // 'bag' | 'address' | 'payment' | 'done'
-  const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [couponMsg, setCouponMsg] = useState(null);
+  const [orderError, setOrderError] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [orderId, setOrderId] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddrId, setSelectedAddrId] = useState(null);
   const [address, setAddress] = useState({
     name: '',
     phone: '',
@@ -46,6 +59,43 @@ export default function CartPage({
     state: '',
     pincode: '',
   });
+
+  // Auto-fill customer's default saved address (or name/phone if no address saved yet)
+  useEffect(() => {
+    const list = loadSavedAddresses(user?.email);
+    setSavedAddresses(list);
+    const preferred = list.find((a) => a.isDefault) || list[0];
+    if (preferred) {
+      setSelectedAddrId(preferred.id);
+      setAddress({
+        name: preferred.fullName || user?.name || '',
+        phone: preferred.phone || user?.phone || '',
+        street: preferred.street || '',
+        city: preferred.city || '',
+        state: preferred.state || '',
+        pincode: preferred.pincode || '',
+      });
+    } else if (user) {
+      setSelectedAddrId(null);
+      setAddress((prev) => ({
+        ...prev,
+        name: prev.name || user.name || '',
+        phone: prev.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
+
+  const applySavedAddress = (a) => {
+    setSelectedAddrId(a.id);
+    setAddress({
+      name: a.fullName || user?.name || '',
+      phone: a.phone || user?.phone || '',
+      street: a.street || '',
+      city: a.city || '',
+      state: a.state || '',
+      pincode: a.pincode || '',
+    });
+  };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const originalSubtotal = cart.reduce(
@@ -56,44 +106,24 @@ export default function CartPage({
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : 199;
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-
-  let couponDiscount = 0;
-  if (appliedCoupon === 'ORIKI15') couponDiscount = Math.round(subtotal * 0.15);
-  if (appliedCoupon === 'ORIKI1500') couponDiscount = Math.min(subtotal, 1500);
-
-  const total = Math.max(0, subtotal - couponDiscount + shipping);
-
-  const handleApplyCoupon = (e) => {
-    e.preventDefault();
-    const code = couponInput.trim().toUpperCase();
-    if (code === 'ORIKI15' || code === 'ORIKI1500') {
-      setAppliedCoupon(code);
-      setCouponMsg({
-        ok: true,
-        text:
-          code === 'ORIKI15'
-            ? 'Code ORIKI15 applied — 15% extra savings!'
-            : 'Code ORIKI1500 applied — ₹1,500 off your order!',
-      });
-    } else {
-      setCouponMsg({
-        ok: false,
-        text: 'Try code ORIKI15 (15% off) or ORIKI1500 (₹1,500 off).',
-      });
-    }
-  };
+  const total = Math.max(0, subtotal + shipping);
 
   const handlePlaceOrder = async () => {
+    if (maintenance?.enabled) {
+      setOrderError(maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.');
+      return;
+    }
+    setOrderError('');
     try {
       const res = await orikiApi.placeOrder({
-        customer_name: address.name.trim() || 'Oriki Customer',
+        customer_name: address.name.trim() || user?.name || 'Oriki Customer',
+        customer_email: user?.email || null,
         customer_phone: address.phone.trim() || '+91 98765 43210',
         shipping_street: address.street.trim() || 'Flagship Delivery Address',
         shipping_city: address.city.trim() || 'New Delhi',
         shipping_state: address.state.trim() || 'Delhi',
         shipping_pincode: address.pincode.trim() || '110030',
         payment_method: paymentMethod === 'net' ? 'netbanking' : paymentMethod,
-        coupon_code: appliedCoupon || null,
         items: cart.map((item) => ({
           product_id: item.id,
           qty: item.qty || 1,
@@ -101,12 +131,12 @@ export default function CartPage({
         })),
       });
       setOrderId(res?.order?.order_number || `ORK-2026-${Math.floor(10000 + Math.random() * 89999)}`);
-    } catch {
-      setOrderId(`ORK-2026-${Math.floor(10000 + Math.random() * 89999)}`);
+      setStep('done');
+      onClearCart?.();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setOrderError(err.message || 'Could not place order right now. Please try again.');
     }
-    setStep('done');
-    onClearCart?.();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const steps = [
@@ -399,6 +429,39 @@ export default function CartPage({
                     }}
                     className="bg-white rounded-2xl border border-[#ECE4DA] p-6 sm:p-8 space-y-4"
                   >
+                    {savedAddresses.length > 0 && (
+                      <div className="pb-4 border-b border-[#EFE6DA]">
+                        <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#9A7440] flex items-center gap-1.5 mb-2.5">
+                          <MapPin className="w-3.5 h-3.5" />
+                          <span>Saved Addresses</span>
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {savedAddresses.map((a) => {
+                            const active = selectedAddrId === a.id;
+                            return (
+                              <button
+                                key={a.id}
+                                type="button"
+                                onClick={() => applySavedAddress(a)}
+                                className={`px-3.5 py-2 rounded-xl border text-left text-[12px] transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-[#4E0F1B] border-[#4E0F1B] text-[#FAF1E4]'
+                                    : 'bg-[#FAF7F2] border-[#E2D4C1] text-[#3B2620] hover:border-[#C89B54]'
+                                }`}
+                              >
+                                <span className="font-semibold block leading-tight">
+                                  {a.label || 'Saved'}{a.isDefault ? ' · Default' : ''}
+                                </span>
+                                <span className={`text-[11px] ${active ? 'text-[#EBD8BE]' : 'text-[#7A665E]'}`}>
+                                  {a.city}, {a.pincode}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {[
                         { key: 'name', label: 'Full Name', placeholder: 'e.g. Ananya Deshmukh' },
@@ -560,40 +623,8 @@ export default function CartPage({
                   Order Summary
                 </h2>
 
-                {/* Coupon Code Box */}
-                <form onSubmit={handleApplyCoupon} className="mt-5">
-                  <label className="text-[10.5px] font-semibold tracking-[0.18em] uppercase text-[#9A7440] flex items-center gap-1.5 mb-2">
-                    <Tag className="w-3.5 h-3.5" />
-                    <span>Apply Coupon</span>
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="ORIKI15 or ORIKI1500"
-                      className="flex-1 px-3.5 py-2 rounded-full bg-[#FAF7F2] border border-[#E2D4C1] text-[12.5px] uppercase focus:outline-none focus:border-[#C89B54]"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2 rounded-full bg-[#1C0E0B] text-[#F5E7CE] text-[10.5px] font-semibold tracking-[0.12em] uppercase hover:bg-[#4E0F1B] transition-colors cursor-pointer"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                  {couponMsg && (
-                    <p
-                      className={`mt-2 text-[11.5px] ${
-                        couponMsg.ok ? 'text-[#1D5A3B]' : 'text-[#8B1D2C]'
-                      }`}
-                    >
-                      {couponMsg.text}
-                    </p>
-                  )}
-                </form>
-
                 {/* Price Breakdown */}
-                <div className="mt-6 space-y-3 text-[13.5px] border-t border-[#EFE6DA] pt-5">
+                <div className="mt-5 space-y-3 text-[13.5px]">
                   <div className="flex justify-between text-[#5C4942]">
                     <span>Bag Subtotal</span>
                     <span className="tabular-nums font-medium">
@@ -605,14 +636,6 @@ export default function CartPage({
                       <span>Product Discount</span>
                       <span className="tabular-nums font-medium">
                         − ₹{productSavings.toLocaleString('en-IN')}
-                      </span>
-                    </div>
-                  )}
-                  {couponDiscount > 0 && (
-                    <div className="flex justify-between text-[#1D5A3B]">
-                      <span>Coupon ({appliedCoupon})</span>
-                      <span className="tabular-nums font-medium">
-                        − ₹{couponDiscount.toLocaleString('en-IN')}
                       </span>
                     </div>
                   )}
@@ -632,25 +655,40 @@ export default function CartPage({
                   <p className="text-[11px] text-[#8E7A71]">Inclusive of all taxes</p>
                 </div>
 
+                {/* Maintenance / Order Error Notice */}
+                {(maintenance?.enabled || orderError) && (
+                  <div className="mt-5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-[12.5px] font-medium text-[#991B1B] leading-relaxed">
+                    {maintenance?.enabled
+                      ? maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.'
+                      : orderError}
+                  </div>
+                )}
+
                 {/* Primary CTA */}
                 {step === 'bag' && (
                   <button
                     type="button"
+                    disabled={Boolean(maintenance?.enabled)}
                     onClick={() => setStep('address')}
-                    className="mt-6 w-full py-3.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.16em] uppercase hover:bg-[#661626] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.22)]"
+                    className="mt-6 w-full py-3.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.16em] uppercase hover:bg-[#661626] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.22)]"
                   >
-                    <span>Proceed to Checkout</span>
-                    <ArrowRight className="w-4 h-4 text-[#E8C98F]" />
+                    <span>{maintenance?.enabled ? 'Under Maintenance' : 'Proceed to Checkout'}</span>
+                    {!maintenance?.enabled && <ArrowRight className="w-4 h-4 text-[#E8C98F]" />}
                   </button>
                 )}
 
                 {step === 'payment' && (
                   <button
                     type="button"
+                    disabled={Boolean(maintenance?.enabled)}
                     onClick={handlePlaceOrder}
-                    className="mt-6 w-full py-3.5 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[12px] font-bold tracking-[0.16em] uppercase hover:brightness-105 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.3)]"
+                    className="mt-6 w-full py-3.5 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[12px] font-bold tracking-[0.16em] uppercase hover:brightness-105 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.3)]"
                   >
-                    <span>Place Order · ₹{total.toLocaleString('en-IN')}</span>
+                    <span>
+                      {maintenance?.enabled
+                        ? 'Under Maintenance'
+                        : `Place Order · ₹${total.toLocaleString('en-IN')}`}
+                    </span>
                   </button>
                 )}
               </div>

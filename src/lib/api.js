@@ -52,6 +52,7 @@ export const orikiApi = {
   // Public storefront
   health: () => request('/health'),
   bootstrap: () => request('/bootstrap'),
+  getPublicSettings: () => request('/settings'),
   getProducts: (params = {}) => {
     const qs = new URLSearchParams(params).toString();
     return request(`/products${qs ? `?${qs}` : ''}`);
@@ -106,5 +107,7 @@ export const orikiApi = {
     request('/coupons/validate', { method: 'POST', body: { code, subtotal } }),
   placeOrder: (payload) => request('/orders', { method: 'POST', body: payload, auth: true }),
   getMyOrders: () => request('/orders', { auth: true }),
+  cancelOrder: (orderNumber) =>
+    request(`/orders/${encodeURIComponent(orderNumber)}/cancel`, { method: 'POST', auth: true }),
   trackOrder: (orderNumber) => request(`/orders/track/${encodeURIComponent(orderNumber)}`),
 };

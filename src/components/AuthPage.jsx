@@ -112,12 +112,8 @@ export default function AuthPage({
         password: 'Oriki@12345',
       });
       onAuthSuccess(res.user);
-    } catch {
-      onAuthSuccess({
-        name: 'Priya Sharma',
-        email: 'priya@oriki.in',
-        provider: 'Google',
-      });
+    } catch (err) {
+      setError(err.message || 'Could not sign in with Google right now.');
     } finally {
       setSubmitting(false);
     }

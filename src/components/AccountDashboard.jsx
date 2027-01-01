@@ -3,14 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   ChevronRight,
+  ChevronDown,
   Package,
   ShieldCheck,
   MapPin,
   Sparkles,
   CreditCard,
   Heart,
-  CalendarHeart,
-  Headphones,
   Search,
   LogOut,
   ShoppingBag,
@@ -21,8 +20,12 @@ import {
   Phone,
   Mail,
   Truck,
+  Clock,
+  XCircle,
+  User,
+  Pencil,
 } from 'lucide-react';
-import { PRODUCTS, STORES } from '../data/catalog';
+import { PRODUCTS } from '../data/catalog';
 import { orikiApi, getAuthToken } from '../lib/api';
 
 const STATUS_STYLES = {
@@ -32,6 +35,98 @@ const STATUS_STYLES = {
   delivered: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
   cancelled: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
 };
+
+const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000;
+const TRACK_STEPS = [
+  { key: 'confirmed', label: 'Confirmed' },
+  { key: 'packed', label: 'Packed' },
+  { key: 'shipped', label: 'Shipped' },
+  { key: 'delivered', label: 'Delivered' },
+];
+
+function OrderTrackBar({ status }) {
+  if (status === 'cancelled') {
+    return (
+      <div className="pt-4 border-t border-[#EFE6DA]">
+        <div className="relative flex items-center justify-between px-1">
+          <div className="absolute left-5 right-5 top-3 h-[3px] rounded-full bg-[#FCA5A5]" />
+          <div className="relative z-10 flex flex-col items-start gap-1.5">
+            <span className="w-6 h-6 rounded-full bg-[#0F7A4D] text-white flex items-center justify-center shadow-xs">
+              <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+            </span>
+            <span className="text-[11px] font-semibold text-[#0F7A4D]">Order Placed</span>
+          </div>
+          <div className="relative z-10 flex flex-col items-end gap-1.5">
+            <span className="w-6 h-6 rounded-full bg-[#DC2626] text-white flex items-center justify-center ring-4 ring-[#FEE2E2]">
+              <XCircle className="w-3.5 h-3.5" strokeWidth={2.2} />
+            </span>
+            <span className="text-[11px] font-semibold text-[#991B1B]">Cancelled</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const rawIdx = TRACK_STEPS.findIndex((s) => s.key === status);
+  const activeIdx = rawIdx >= 0 ? rawIdx : 0;
+  const fillPct = (activeIdx / (TRACK_STEPS.length - 1)) * 100;
+
+  return (
+    <div className="pt-4 border-t border-[#EFE6DA]">
+      <div className="relative flex items-start justify-between">
+        {/* Background track */}
+        <div className="absolute left-[12%] right-[12%] top-[11px] h-[3px] rounded-full bg-[#E8DDD0]" />
+        {/* Active green progress fill */}
+        <div
+          className="absolute left-[12%] top-[11px] h-[3px] rounded-full bg-[#0F7A4D] transition-all duration-500"
+          style={{ width: `${fillPct * 0.76}%` }}
+        />
+
+        {TRACK_STEPS.map((step, idx) => {
+          const done = idx <= activeIdx;
+          const isCurrent = idx === activeIdx;
+          return (
+            <div key={step.key} className="relative z-10 w-1/4 flex flex-col items-center text-center gap-1.5">
+              <span
+                className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                  done
+                    ? `bg-[#0F7A4D] text-white ${isCurrent ? 'ring-4 ring-[#D1FAE5]' : ''}`
+                    : 'bg-white border-2 border-[#D8CBB8] text-transparent'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+              </span>
+              <span
+                className={`text-[10.5px] sm:text-[11.5px] leading-tight ${
+                  done ? 'font-semibold text-[#0F7A4D]' : 'font-medium text-[#9A877E]'
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function getCancelWindow(order) {
+  const status = order?.order_status;
+  if (!['confirmed', 'packed'].includes(status)) {
+    return { canCancel: false, hoursLeft: 0, expired: false };
+  }
+  const createdMs = new Date(order?.created_at).getTime();
+  if (!Number.isFinite(createdMs)) {
+    return { canCancel: false, hoursLeft: 0, expired: false };
+  }
+  const remainingMs = CANCEL_WINDOW_MS - (Date.now() - createdMs);
+  if (remainingMs <= 0) {
+    return { canCancel: false, hoursLeft: 0, expired: true };
+  }
+  const hoursLeft = Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1000)));
+  return { canCancel: true, hoursLeft, expired: false };
+}
 
 const ADDRESS_STORAGE_PREFIX = 'oriki-addresses-';
 
@@ -60,6 +155,9 @@ export default function AccountDashboard({
   const [section, setSection] = useState('orders');
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [cancellingOrder, setCancellingOrder] = useState(null);
+  const [cancelMsg, setCancelMsg] = useState(null);
+  const [expandedOrders, setExpandedOrders] = useState({});
 
   // Order tracker
   const [trackInput, setTrackInput] = useState('');
@@ -68,6 +166,7 @@ export default function AccountDashboard({
 
   // Login & security (profile)
   const [profile, setProfile] = useState({ name: user?.name || '', phone: user?.phone || '' });
+  const [editingProfile, setEditingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState(null);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -84,30 +183,12 @@ export default function AccountDashboard({
     label: 'Home',
   });
 
-  // Appointments
-  const [appt, setAppt] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    phone: user?.phone || '',
-    consultation_type: 'video',
-    preferred_date: '',
-    notes: '',
-  });
-  const [apptMsg, setApptMsg] = useState(null);
-  const [savingAppt, setSavingAppt] = useState(false);
-
   // Payment preference
   const [defaultPay, setDefaultPay] = useState('upi');
 
   useEffect(() => {
     setProfile({ name: user?.name || '', phone: user?.phone || '' });
     setAddresses(loadAddresses(user?.email));
-    setAppt((prev) => ({
-      ...prev,
-      name: user?.name || prev.name,
-      email: user?.email || prev.email,
-      phone: user?.phone || prev.phone,
-    }));
   }, [user]);
 
   useEffect(() => {
@@ -131,6 +212,43 @@ export default function AccountDashboard({
     ? user.name.charAt(0).toUpperCase() + user.name.slice(1)
     : firstName;
 
+  const handleCancelOrder = async (orderNumber) => {
+    const confirmed = window.confirm(
+      `Cancel order ${orderNumber}? Cancelled orders cannot be restored.`
+    );
+    if (!confirmed) return;
+
+    setCancellingOrder(orderNumber);
+    setCancelMsg(null);
+    try {
+      const res = await orikiApi.cancelOrder(orderNumber);
+      const updatedOrder = res?.data;
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.order_number === orderNumber
+            ? updatedOrder || { ...o, order_status: 'cancelled' }
+            : o
+        )
+      );
+      setTrackedOrder((prev) =>
+        prev && prev.order_number === orderNumber
+          ? updatedOrder || { ...prev, order_status: 'cancelled' }
+          : prev
+      );
+      setCancelMsg({
+        ok: true,
+        text: res?.message || `Order ${orderNumber} has been cancelled.`,
+      });
+    } catch (err) {
+      setCancelMsg({
+        ok: false,
+        text: err.message || 'Could not cancel this order.',
+      });
+    } finally {
+      setCancellingOrder(null);
+    }
+  };
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setSavingProfile(true);
@@ -145,7 +263,8 @@ export default function AccountDashboard({
       } else {
         onUpdateUser?.({ ...user, name: profile.name.trim(), phone: profile.phone.trim() });
       }
-      setProfileMsg({ ok: true, text: 'Your changes have been saved.' });
+      setProfileMsg({ ok: true, text: 'Your profile changes have been saved.' });
+      setEditingProfile(false);
     } catch (err) {
       setProfileMsg({ ok: false, text: err.message || 'Could not update profile.' });
     } finally {
@@ -205,21 +324,6 @@ export default function AccountDashboard({
     }
   };
 
-  const handleBookAppt = async (e) => {
-    e.preventDefault();
-    setSavingAppt(true);
-    setApptMsg(null);
-    try {
-      const res = await orikiApi.bookAppointment(appt);
-      setApptMsg({ ok: true, text: res.message || 'Appointment booked! Our bridal desk will call you shortly.' });
-      setAppt((prev) => ({ ...prev, preferred_date: '', notes: '' }));
-    } catch (err) {
-      setApptMsg({ ok: false, text: err.message || 'Could not submit booking.' });
-    } finally {
-      setSavingAppt(false);
-    }
-  };
-
   // Amazon-style 3x3 Hub Tiles — unified in Oriki Royal Maroon & Antique Gold palette
   const accountTiles = [
     {
@@ -243,12 +347,6 @@ export default function AccountDashboard({
       meta: addresses.length ? `${addresses.length} saved` : null,
     },
     {
-      id: 'membership',
-      title: 'Oriki Inner Circle',
-      desc: 'Unlock member perks, ₹1,500 off coupon & early access',
-      Icon: Sparkles,
-    },
-    {
       id: 'payments',
       title: 'Payment Options',
       desc: 'Manage UPI, Visa, Mastercard, RuPay & COD preferences',
@@ -262,22 +360,10 @@ export default function AccountDashboard({
       meta: wishlistProducts.length ? `${wishlistProducts.length} saved` : null,
     },
     {
-      id: 'styling',
-      title: 'Bridal Styling',
-      desc: 'Book a free private video or flagship boutique appointment',
-      Icon: CalendarHeart,
-    },
-    {
       id: 'track',
       title: 'Track a Package',
       desc: 'Check live delivery status with your order number',
       Icon: Truck,
-    },
-    {
-      id: 'contact',
-      title: 'Contact Us',
-      desc: 'Call, email, or visit our flagship boutiques',
-      Icon: Headphones,
     },
   ];
 
@@ -285,12 +371,9 @@ export default function AccountDashboard({
     orders: 'Your Orders',
     security: 'Login & security',
     addresses: 'Your Addresses',
-    membership: 'Oriki Inner Circle',
     payments: 'Payment options',
     wishlist: 'Your Wishlist',
-    styling: 'Bridal Styling',
     track: 'Track a Package',
-    contact: 'Contact Us',
   };
 
   return (
@@ -375,7 +458,7 @@ export default function AccountDashboard({
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 text-[9px] font-semibold tracking-[0.2em] uppercase text-[#F4DDA6]">
                     <Sparkles className="w-2.5 h-2.5" />
-                    {user?.role === 'admin' ? 'Admin' : 'Inner Circle'}
+                    {user?.role === 'admin' ? 'Admin' : 'Member'}
                   </span>
                   <h2 className="font-serif text-[23px] font-semibold text-[#FCF4E8] leading-tight truncate">
                     {displayName}
@@ -507,6 +590,40 @@ export default function AccountDashboard({
           {/* ============ YOUR ORDERS ============ */}
           {section === 'orders' && (
             <motion.div key="orders" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+              {cancelMsg && (
+                <div
+                  className={`rounded-[10px] border px-4 py-3 text-[13px] font-medium flex items-center justify-between gap-3 ${
+                    cancelMsg.ok
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    {cancelMsg.ok ? <Check className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
+                    <span>{cancelMsg.text}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCancelMsg(null)}
+                    className="text-[11px] font-semibold uppercase opacity-75 hover:opacity-100 cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {orders.length > 0 && (
+                <div className="rounded-[10px] border border-[#E6D6BC] bg-[#FDF8F0] px-4 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#5C4942]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#4E0F1B]">
+                    <Clock className="w-3.5 h-3.5 text-[#C89B54]" />
+                    24-Hour Cancellation Policy
+                  </span>
+                  <span>
+                    You can cancel eligible orders within 24 hours of placing them. Cancelled orders cannot be restored.
+                  </span>
+                </div>
+              )}
+
               {loadingOrders ? (
                 <p className="text-[14px] text-[#6B5852]">Loading your orders...</p>
               ) : orders.length === 0 ? (
@@ -525,100 +642,361 @@ export default function AccountDashboard({
                   </button>
                 </div>
               ) : (
-                orders.map((order) => (
-                  <div key={order.id} className="rounded-[10px] border border-[#D5D9D9] overflow-hidden">
-                    <div className="bg-[#F5EFE6] border-b border-[#E4D8C7] px-5 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12px]">
-                      <div>
-                        <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Order Placed</p>
-                        <p className="font-medium text-[#1C0E0B]">{new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-                      </div>
-                      <div>
-                        <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Total</p>
-                        <p className="font-semibold text-[#1C0E0B] tabular-nums">₹{Number(order.total).toLocaleString('en-IN')}</p>
-                      </div>
-                      <div>
-                        <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Ship To</p>
-                        <p className="font-medium text-[#4E0F1B] truncate">{order.customer_name}</p>
-                      </div>
-                      <div className="sm:text-right">
-                        <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Order #</p>
-                        <p className="font-semibold text-[#4E0F1B]">{order.order_number}</p>
-                      </div>
-                    </div>
-                    <div className="p-5 space-y-4">
-                      <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase border ${STATUS_STYLES[order.order_status] || STATUS_STYLES.confirmed}`}>
-                        {order.order_status}
-                      </span>
-                      {(order.items || []).map((item) => (
-                        <div key={item.id} className="flex items-center justify-between gap-4">
-                          <div className="flex items-center gap-4 min-w-0">
-                            {item.product_image && (
-                              <img src={item.product_image} alt={item.product_name} className="w-16 h-20 rounded-lg object-cover border border-[#E6DACB]" />
+                orders.map((order) => {
+                  const win = getCancelWindow(order);
+                  const isCancelling = cancellingOrder === order.order_number;
+                  const isClosed = order.order_status === 'delivered' || order.order_status === 'cancelled';
+                  const isOpen = isClosed ? Boolean(expandedOrders[order.id]) : true;
+                  const firstItem = (order.items || [])[0];
+                  const extraCount = Math.max(0, (order.items || []).length - 1);
+                  const orderDate = new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                  if (isClosed) {
+                    return (
+                      <div key={order.id} className="rounded-xl border border-[#E4D8C7] bg-white overflow-hidden transition-shadow hover:shadow-[0_6px_18px_rgba(62,32,16,0.05)]">
+                        {/* Compact Collapsible Dropdown Header */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedOrders((prev) => ({
+                              ...prev,
+                              [order.id]: !prev[order.id],
+                            }))
+                          }
+                          className="w-full px-4 sm:px-5 py-3.5 bg-[#FAF6F0] hover:bg-[#F5EFE6] transition-colors flex items-center justify-between gap-3 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            {firstItem?.product_image && (
+                              <img
+                                src={firstItem.product_image}
+                                alt={firstItem.product_name}
+                                className="w-11 h-12 rounded-lg object-cover border border-[#E4D8C7] shrink-0"
+                              />
                             )}
                             <div className="min-w-0">
-                              <p className="font-semibold text-[14.5px] text-[#4E0F1B] truncate">{item.product_name}</p>
-                              <p className="text-[12.5px] text-[#6B5852] mt-0.5">Size: {item.size} · Qty: {item.quantity}</p>
+                              <p className="text-[13.5px] font-semibold text-[#1C0E0B] truncate">
+                                {firstItem?.product_name || order.order_number}
+                                {extraCount > 0 ? ` +${extraCount} more` : ''}
+                              </p>
+                              <p className="text-[11.5px] text-[#7A665E] mt-0.5 truncate">
+                                {order.order_number} · {orderDate}
+                              </p>
                             </div>
                           </div>
-                          <span className="font-semibold text-[14.5px] tabular-nums shrink-0">
-                            ₹{Number(item.line_total).toLocaleString('en-IN')}
-                          </span>
+
+                          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+                            <span className="hidden sm:inline text-[13.5px] font-bold text-[#4E0F1B] tabular-nums">
+                              ₹{Number(order.total).toLocaleString('en-IN')}
+                            </span>
+                            <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold uppercase border ${STATUS_STYLES[order.order_status] || STATUS_STYLES.confirmed}`}>
+                              {order.order_status}
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 text-[#7A665E] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                            />
+                          </div>
+                        </button>
+
+                        {/* Expanded Dropdown Body */}
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.22 }}
+                              className="overflow-hidden border-t border-[#EAE0D2]"
+                            >
+                              <div className="p-5 space-y-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12px] pb-3 border-b border-[#F1E8DA]">
+                                  <div>
+                                    <p className="uppercase text-[#8E7A71] text-[10px] font-semibold">Order Placed</p>
+                                    <p className="font-medium text-[#1C0E0B]">{orderDate}</p>
+                                  </div>
+                                  <div>
+                                    <p className="uppercase text-[#8E7A71] text-[10px] font-semibold">Total</p>
+                                    <p className="font-semibold text-[#1C0E0B] tabular-nums">₹{Number(order.total).toLocaleString('en-IN')}</p>
+                                  </div>
+                                  <div>
+                                    <p className="uppercase text-[#8E7A71] text-[10px] font-semibold">Ship To</p>
+                                    <p className="font-medium text-[#4E0F1B] truncate">{order.customer_name}</p>
+                                  </div>
+                                  <div className="sm:text-right">
+                                    <p className="uppercase text-[#8E7A71] text-[10px] font-semibold">Order #</p>
+                                    <p className="font-semibold text-[#4E0F1B]">{order.order_number}</p>
+                                  </div>
+                                </div>
+
+                                {(order.items || []).map((item) => (
+                                  <div key={item.id} className="flex items-center justify-between gap-4">
+                                    <div className="flex items-center gap-4 min-w-0">
+                                      {item.product_image && (
+                                        <img src={item.product_image} alt={item.product_name} className="w-16 h-20 rounded-lg object-cover border border-[#E6DACB]" />
+                                      )}
+                                      <div className="min-w-0">
+                                        <p className="font-semibold text-[14.5px] text-[#4E0F1B] truncate">{item.product_name}</p>
+                                        <p className="text-[12.5px] text-[#6B5852] mt-0.5">Size: {item.size} · Qty: {item.quantity}</p>
+                                      </div>
+                                    </div>
+                                    <span className="font-semibold text-[14.5px] tabular-nums shrink-0">
+                                      ₹{Number(item.line_total).toLocaleString('en-IN')}
+                                    </span>
+                                  </div>
+                                ))}
+
+                                <OrderTrackBar status={order.order_status} />
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={order.id} className="rounded-[10px] border border-[#D5D9D9] overflow-hidden">
+                      <div className="bg-[#F5EFE6] border-b border-[#E4D8C7] px-5 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[12px]">
+                        <div>
+                          <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Order Placed</p>
+                          <p className="font-medium text-[#1C0E0B]">{orderDate}</p>
                         </div>
-                      ))}
+                        <div>
+                          <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Total</p>
+                          <p className="font-semibold text-[#1C0E0B] tabular-nums">₹{Number(order.total).toLocaleString('en-IN')}</p>
+                        </div>
+                        <div>
+                          <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Ship To</p>
+                          <p className="font-medium text-[#4E0F1B] truncate">{order.customer_name}</p>
+                        </div>
+                        <div className="sm:text-right">
+                          <p className="uppercase text-[#6B5852] text-[10px] font-semibold">Order #</p>
+                          <p className="font-semibold text-[#4E0F1B]">{order.order_number}</p>
+                        </div>
+                      </div>
+                      <div className="p-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className={`inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase border ${STATUS_STYLES[order.order_status] || STATUS_STYLES.confirmed}`}>
+                              {order.order_status}
+                            </span>
+                            {win.canCancel && (
+                              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#92400E]">
+                                <Clock className="w-3.5 h-3.5" />
+                                Cancel within {win.hoursLeft}h
+                              </span>
+                            )}
+                            {win.expired && (
+                              <span className="text-[11.5px] text-[#8B7A72]">
+                                Cancellation window closed (24h)
+                              </span>
+                            )}
+                          </div>
+
+                          {win.canCancel && (
+                            <button
+                              type="button"
+                              disabled={isCancelling}
+                              onClick={() => handleCancelOrder(order.order_number)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#FCA5A5] bg-white text-[11.5px] font-semibold text-[#991B1B] hover:bg-[#FEF2F2] hover:border-[#DC2626] disabled:opacity-60 transition-colors cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>{isCancelling ? 'Cancelling...' : 'Cancel Order'}</span>
+                            </button>
+                          )}
+                        </div>
+
+                        {(order.items || []).map((item) => (
+                          <div key={item.id} className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-4 min-w-0">
+                              {item.product_image && (
+                                <img src={item.product_image} alt={item.product_name} className="w-16 h-20 rounded-lg object-cover border border-[#E6DACB]" />
+                              )}
+                              <div className="min-w-0">
+                                <p className="font-semibold text-[14.5px] text-[#4E0F1B] truncate">{item.product_name}</p>
+                                <p className="text-[12.5px] text-[#6B5852] mt-0.5">Size: {item.size} · Qty: {item.quantity}</p>
+                              </div>
+                            </div>
+                            <span className="font-semibold text-[14.5px] tabular-nums shrink-0">
+                              ₹{Number(item.line_total).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        ))}
+
+                        {/* Flipkart-style single-line horizontal tracking stepper */}
+                        <OrderTrackBar status={order.order_status} />
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </motion.div>
           )}
 
           {/* ============ LOGIN & SECURITY ============ */}
           {section === 'security' && (
-            <motion.div key="security" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-[660px] rounded-[10px] border border-[#D5D9D9] divide-y divide-[#E7E7E7]">
+            <motion.div key="security" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               {profileMsg && (
-                <div className={`px-5 py-3 text-[13px] font-medium flex items-center gap-2 ${profileMsg.ok ? 'bg-[#ECFDF5] text-[#065F46]' : 'bg-[#FEF2F2] text-[#991B1B]'}`}>
-                  {profileMsg.ok && <Check className="w-4 h-4" />}
-                  <span>{profileMsg.text}</span>
+                <div
+                  className={`mb-5 rounded-xl border px-4 py-3 text-[13px] font-medium flex items-center justify-between gap-3 ${
+                    profileMsg.ok
+                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    {profileMsg.ok ? <Check className="w-4 h-4 shrink-0" /> : <XCircle className="w-4 h-4 shrink-0" />}
+                    <span>{profileMsg.text}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setProfileMsg(null)}
+                    className="text-[11px] font-semibold uppercase opacity-75 hover:opacity-100 cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
                 </div>
               )}
-              <form onSubmit={handleSaveProfile} className="p-6 space-y-5">
-                <div>
-                  <label className="block text-[12px] font-semibold text-[#1C0E0B] mb-1.5">Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={profile.name}
-                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                    className="w-full h-11 px-3.5 rounded-lg border border-[#C9C9C9] text-[14px] focus:outline-none focus:border-[#4E0F1B]"
-                  />
+
+              {/* Clean Editorial Hairline Rows (Zero Nested Boxes) */}
+              <div className="divide-y divide-[#EFE6DA] border-t border-b border-[#EFE6DA]">
+                {/* Row 1: Full Name */}
+                <div className="py-5">
+                  {editingProfile === 'name' ? (
+                    <form onSubmit={handleSaveProfile} className="space-y-3">
+                      <label className="block text-[11px] font-bold tracking-[0.16em] uppercase text-[#9A7440]">
+                        Full Name
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <input
+                          type="text"
+                          required
+                          autoFocus
+                          value={profile.name}
+                          onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                          placeholder="Enter your full name"
+                          className="flex-1 h-11 px-4 rounded-full border border-[#D8C5A8] bg-[#FDFBF7] text-[14px] text-[#1C0E0B] focus:outline-none focus:border-[#4E0F1B] focus:bg-white transition-colors"
+                        />
+                        <div className="flex gap-2 shrink-0">
+                          <button
+                            type="submit"
+                            disabled={savingProfile}
+                            className="px-6 h-11 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.08em] uppercase hover:bg-[#661626] disabled:opacity-60 cursor-pointer"
+                          >
+                            {savingProfile ? 'Saving...' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfile({ name: user?.name || '', phone: user?.phone || '' });
+                              setEditingProfile(false);
+                            }}
+                            className="px-5 h-11 rounded-full border border-[#DFD2C0] text-[12px] font-semibold text-[#6B5852] hover:bg-[#FAF6F0] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#9A7440]">Full Name</p>
+                        <p className="text-[16px] font-medium text-[#1C0E0B] mt-1 truncate">{displayName}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileMsg(null);
+                          setProfile({ name: user?.name || '', phone: user?.phone || '' });
+                          setEditingProfile('name');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD2C0] text-[12px] font-semibold text-[#4E0F1B] hover:border-[#4E0F1B] hover:bg-[#FAF6F0] transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-[12px] font-semibold text-[#1C0E0B] mb-1.5">Email</label>
-                  <input
-                    type="email"
-                    value={user?.email || ''}
-                    disabled
-                    className="w-full h-11 px-3.5 rounded-lg border border-[#E0E0E0] bg-[#F7F5F2] text-[14px] text-[#6B5852]"
-                  />
+
+                {/* Row 2: Mobile Number */}
+                <div className="py-5">
+                  {editingProfile === 'phone' ? (
+                    <form onSubmit={handleSaveProfile} className="space-y-3">
+                      <label className="block text-[11px] font-bold tracking-[0.16em] uppercase text-[#9A7440]">
+                        Mobile Phone Number
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        <input
+                          type="tel"
+                          autoFocus
+                          value={profile.phone}
+                          onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                          placeholder="+91 98765 43210"
+                          className="flex-1 h-11 px-4 rounded-full border border-[#D8C5A8] bg-[#FDFBF7] text-[14px] text-[#1C0E0B] focus:outline-none focus:border-[#4E0F1B] focus:bg-white transition-colors"
+                        />
+                        <div className="flex gap-2 shrink-0">
+                          <button
+                            type="submit"
+                            disabled={savingProfile}
+                            className="px-6 h-11 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.08em] uppercase hover:bg-[#661626] disabled:opacity-60 cursor-pointer"
+                          >
+                            {savingProfile ? 'Saving...' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfile({ name: user?.name || '', phone: user?.phone || '' });
+                              setEditingProfile(false);
+                            }}
+                            className="px-5 h-11 rounded-full border border-[#DFD2C0] text-[12px] font-semibold text-[#6B5852] hover:bg-[#FAF6F0] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#9A7440]">Mobile Number</p>
+                        <p className="text-[16px] font-medium text-[#1C0E0B] mt-1 tabular-nums">
+                          {user?.phone || <span className="text-[#9A877E] font-normal">Not added yet</span>}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileMsg(null);
+                          setProfile({ name: user?.name || '', phone: user?.phone || '' });
+                          setEditingProfile('phone');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DFD2C0] text-[12px] font-semibold text-[#4E0F1B] hover:border-[#4E0F1B] hover:bg-[#FAF6F0] transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>{user?.phone ? 'Edit' : 'Add'}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-[12px] font-semibold text-[#1C0E0B] mb-1.5">Mobile Phone Number</label>
-                  <input
-                    type="tel"
-                    value={profile.phone}
-                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                    placeholder="+91 98765 43210"
-                    className="w-full h-11 px-3.5 rounded-lg border border-[#C9C9C9] text-[14px] focus:outline-none focus:border-[#4E0F1B]"
-                  />
+
+                {/* Row 3: Email Address (Locked) */}
+                <div className="py-5 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#9A7440]">Email Address</p>
+                    <p className="text-[16px] font-medium text-[#5C4942] mt-1 truncate">{user?.email || ''}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#065F46] shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Verified</span>
+                  </span>
                 </div>
-                <button
-                  type="submit"
-                  disabled={savingProfile}
-                  className="px-7 py-2.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.1em] uppercase hover:bg-[#661626] disabled:opacity-60 cursor-pointer"
-                >
-                  {savingProfile ? 'Saving...' : 'Save changes'}
-                </button>
-              </form>
+              </div>
+
+              <p className="mt-5 flex items-center gap-2 text-[12px] text-[#8E7A71]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C89B54] shrink-0" />
+                <span>Your primary email is locked for security. Name &amp; phone updates apply to all future orders.</span>
+              </p>
             </motion.div>
           )}
 
@@ -688,33 +1066,6 @@ export default function AccountDashboard({
                   </div>
                 </form>
               )}
-            </motion.div>
-          )}
-
-          {/* ============ ORIKI INNER CIRCLE ============ */}
-          {section === 'membership' && (
-            <motion.div key="membership" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5 max-w-[820px]">
-              <div className="rounded-2xl bg-gradient-to-r from-[#26070B] via-[#4E0F1B] to-[#26070B] text-[#FAF1E4] p-7 border border-[#C89B54]/40">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.22em] uppercase text-[#E5C175]">
-                  <Sparkles className="w-3.5 h-3.5" /> Active Membership
-                </span>
-                <h2 className="font-serif text-[34px] font-semibold mt-1">Oriki Inner Circle</h2>
-                <p className="text-[13.5px] text-[#EAD8C3] mt-1">
-                  Exclusive benefits unlocked for <strong>{user?.name}</strong> — priority dispatch, early festive drops &amp; complimentary bridal styling.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { code: 'ORIKI15', title: '15% Off Festive Edit', desc: 'Extra 15% savings on your entire order at checkout.' },
-                  { code: 'ORIKI1500', title: '₹1,500 Instant Off', desc: 'Flat ₹1,500 off on orders above ₹5,000.' },
-                ].map((c) => (
-                  <div key={c.code} className="rounded-[10px] border border-[#D8BE94] bg-[#FCF8F1] p-5">
-                    <span className="inline-block px-3 py-1 rounded bg-[#4E0F1B] text-[#F5E4BE] text-[12px] font-bold tracking-[0.14em]">{c.code}</span>
-                    <h3 className="text-[16px] font-semibold text-[#1C0E0B] mt-3">{c.title}</h3>
-                    <p className="text-[13px] text-[#6B5852] mt-1">{c.desc}</p>
-                  </div>
-                ))}
-              </div>
             </motion.div>
           )}
 
@@ -794,35 +1145,6 @@ export default function AccountDashboard({
             </motion.div>
           )}
 
-          {/* ============ BRIDAL STYLING ============ */}
-          {section === 'styling' && (
-            <motion.div key="styling" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-[740px] rounded-[10px] border border-[#D5D9D9] p-6 sm:p-7">
-              <p className="text-[13.5px] text-[#6B5852] mb-5">
-                Book a complimentary 1-on-1 video call or private flagship boutique styling appointment.
-              </p>
-              {apptMsg && (
-                <div className={`mb-4 px-4 py-3 rounded-lg text-[13px] font-medium ${apptMsg.ok ? 'bg-[#ECFDF5] text-[#065F46]' : 'bg-[#FEF2F2] text-[#991B1B]'}`}>
-                  {apptMsg.text}
-                </div>
-              )}
-              <form onSubmit={handleBookAppt} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input required value={appt.name} onChange={(e) => setAppt({ ...appt, name: e.target.value })} placeholder="Full Name" className="h-10 px-3.5 rounded-lg border border-[#C9C9C9] text-[13.5px]" />
-                <input required value={appt.phone} onChange={(e) => setAppt({ ...appt, phone: e.target.value })} placeholder="Phone Number" className="h-10 px-3.5 rounded-lg border border-[#C9C9C9] text-[13.5px]" />
-                <select value={appt.consultation_type} onChange={(e) => setAppt({ ...appt, consultation_type: e.target.value })} className="h-10 px-3.5 rounded-lg border border-[#C9C9C9] text-[13.5px] bg-white">
-                  <option value="video">Video Consultation</option>
-                  <option value="in_store">In-Store Boutique Visit</option>
-                </select>
-                <input type="date" value={appt.preferred_date} onChange={(e) => setAppt({ ...appt, preferred_date: e.target.value })} className="h-10 px-3.5 rounded-lg border border-[#C9C9C9] text-[13.5px]" />
-                <textarea rows={3} value={appt.notes} onChange={(e) => setAppt({ ...appt, notes: e.target.value })} placeholder="Preferred colours, occasion, wedding date..." className="sm:col-span-2 p-3.5 rounded-lg border border-[#C9C9C9] text-[13.5px]" />
-                <div className="sm:col-span-2">
-                  <button type="submit" disabled={savingAppt} className="px-7 py-2.5 rounded-full bg-[#4E0F1B] text-[#FAF1E4] text-[12px] font-semibold tracking-[0.12em] uppercase cursor-pointer">
-                    {savingAppt ? 'Booking...' : 'Book Styling Call'}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          )}
-
           {/* ============ TRACK A PACKAGE ============ */}
           {section === 'track' && (
             <motion.div key="track" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-[660px] rounded-[10px] border border-[#D5D9D9] p-6">
@@ -843,37 +1165,6 @@ export default function AccountDashboard({
                   <span className={`px-3 py-1 rounded-full text-[11px] font-semibold uppercase border ${STATUS_STYLES[trackedOrder.order_status] || STATUS_STYLES.confirmed}`}>{trackedOrder.order_status}</span>
                 </div>
               )}
-            </motion.div>
-          )}
-
-          {/* ============ CONTACT US ============ */}
-          {section === 'contact' && (
-            <motion.div key="contact" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[740px]">
-                <a href="tel:+919876543210" className="rounded-[10px] border border-[#D5D9D9] p-5 flex items-center gap-4 hover:border-[#4E0F1B]">
-                  <Phone className="w-6 h-6 text-[#4E0F1B]" />
-                  <div>
-                    <p className="font-semibold text-[15px]">Call Bridal Helpdesk</p>
-                    <p className="text-[13px] text-[#6B5852]">+91 98765 43210 · Daily 10:30 AM – 7:30 PM</p>
-                  </div>
-                </a>
-                <a href="mailto:care@oriki.in" className="rounded-[10px] border border-[#D5D9D9] p-5 flex items-center gap-4 hover:border-[#4E0F1B]">
-                  <Mail className="w-6 h-6 text-[#4E0F1B]" />
-                  <div>
-                    <p className="font-semibold text-[15px]">Email Support</p>
-                    <p className="text-[13px] text-[#6B5852]">care@oriki.in</p>
-                  </div>
-                </a>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {STORES.map((s) => (
-                  <div key={s.city} className="rounded-[10px] border border-[#E5DDD2] bg-[#FCF9F4] p-4">
-                    <p className="font-serif text-[21px] font-semibold text-[#4E0F1B]">{s.city}</p>
-                    <p className="text-[13px] text-[#5C4942]">{s.area}</p>
-                    <p className="text-[11.5px] text-[#8A6118] mt-1">{s.hours}</p>
-                  </div>
-                ))}
-              </div>
             </motion.div>
           )}
         </AnimatePresence>

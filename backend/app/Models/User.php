@@ -20,6 +20,8 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'is_suspended',
+        'suspended_at',
         'provider',
     ];
 
@@ -33,6 +35,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_suspended' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -59,5 +63,10 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isSuspended(): bool
+    {
+        return (bool) $this->is_suspended;
     }
 }

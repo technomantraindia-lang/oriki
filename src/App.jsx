@@ -40,7 +40,15 @@ export default function App() {
     }
     return null;
   });
-  const [wishlistIds, setWishlistIds] = useState(['p1']);
+  const [wishlistIds, setWishlistIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('oriki-wishlist');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [cart, setCart] = useState([]);
   const [pincode, setPincode] = useState('');
 
@@ -49,6 +57,7 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [storeOpen, setStoreOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [maintenance, setMaintenance] = useState({ enabled: false, message: '' });
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('oriki-user');
@@ -78,6 +87,19 @@ export default function App() {
   const [toastItem, setToastItem] = useState(null);
   const toastTimerRef = useRef(null);
   const cartButtonRef = useRef(null);
+
+  // Load live storefront settings (Maintenance Mode status & message)
+  useEffect(() => {
+    orikiApi
+      .getPublicSettings()
+      .then((res) => {
+        setMaintenance({
+          enabled: Boolean(res?.maintenance_mode),
+          message: res?.maintenance_message || 'Website is under maintenance. Ordering is temporarily paused.',
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   // Smooth global antique-gold scroll progress line across top of viewport
   const { scrollYProgress } = useScroll();
@@ -157,27 +179,38 @@ export default function App() {
 
   const closeProductDetail = closeToHome;
 
-  const commitToCart = useCallback((product) => {
-    const addQty = product.qty || 1;
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, qty: item.qty + addQty } : item
-        );
+  const commitToCart = useCallback(
+    (product) => {
+      if (maintenance.enabled) {
+        alert(maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.');
+        return;
       }
-      return [...prev, { ...product, qty: addQty }];
-    });
-    setBagPulseKey((k) => k + 1);
+      const addQty = product.qty || 1;
+      setCart((prev) => {
+        const existing = prev.find((item) => item.id === product.id);
+        if (existing) {
+          return prev.map((item) =>
+            item.id === product.id ? { ...item, qty: item.qty + addQty } : item
+          );
+        }
+        return [...prev, { ...product, qty: addQty }];
+      });
+      setBagPulseKey((k) => k + 1);
 
-    // Show sleek boutique toast confirmation
-    setToastItem({ ...product, toastId: Date.now() });
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastItem(null), 2800);
-  }, []);
+      // Show sleek boutique toast confirmation
+      setToastItem({ ...product, toastId: Date.now() });
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setToastItem(null), 2800);
+    },
+    [maintenance]
+  );
 
   const addToCart = useCallback(
     (product, imageRect = null) => {
+      if (maintenance.enabled) {
+        alert(maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.');
+        return;
+      }
       const targetRect = cartButtonRef.current?.getBoundingClientRect();
 
       // Trigger the cinematic Pack-into-Box & Fly-to-Bag animation when clicking a card
@@ -210,7 +243,7 @@ export default function App() {
       // Fallback for Search/Wishlist modal adds
       commitToCart(product);
     },
-    [commitToCart]
+    [commitToCart, maintenance]
   );
 
   const completedAnimIdsRef = useRef(new Set());
@@ -222,15 +255,19 @@ export default function App() {
       setFlyAnimations((prev) => prev.filter((a) => a.id !== animId));
       commitToCart(product);
     },
-    [commitToCart]
+    [commitToCart, maintenance]
   );
 
   const buyNow = useCallback(
     (product) => {
+      if (maintenance.enabled) {
+        alert(maintenance.message || 'Website is under maintenance. Ordering is temporarily paused.');
+        return;
+      }
       commitToCart(product);
       openCartPage();
     },
-    [commitToCart, openCartPage]
+    [commitToCart, openCartPage, maintenance]
   );
 
   const clearCart = useCallback(() => {
@@ -238,9 +275,13 @@ export default function App() {
   }, []);
 
   const toggleWishlist = (id) => {
-    setWishlistIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setWishlistIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        localStorage.setItem('oriki-wishlist', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
   };
 
   const updateQty = (id, delta) => {
@@ -285,7 +326,10 @@ export default function App() {
         ) : (
           <AuthPage
             user={user}
-            onAuthSuccess={handleAuthSuccess}
+            onAuthSuccess={(nextUser) => {
+              handleAuthSuccess(nextUser);
+              closeToHome();
+            }}
             onLogout={handleLogout}
             onBack={closeToHome}
             onOpenWishlist={() => {
@@ -334,7 +378,9 @@ export default function App() {
           {cartPageOpen ? (
             <CartPage
               cart={cart}
+              user={user}
               wishlistIds={wishlistIds}
+              maintenance={maintenance}
               onUpdateQty={updateQty}
               onRemove={removeFromCart}
               onToggleWishlist={toggleWishlist}
@@ -347,6 +393,7 @@ export default function App() {
               product={selectedProduct}
               user={user}
               wishlistIds={wishlistIds}
+              maintenance={maintenance}
               onToggleWishlist={toggleWishlist}
               onAddToCart={addToCart}
               onBuyNow={buyNow}
@@ -410,6 +457,7 @@ export default function App() {
           open={cartOpen}
           onClose={() => setCartOpen(false)}
           cart={cart}
+          maintenance={maintenance}
           onUpdateQty={updateQty}
           onRemove={removeFromCart}
           onCheckout={openCartPage}

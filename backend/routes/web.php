@@ -26,11 +26,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Categories
         Route::get('/categories', [AdminPanelController::class, 'categories'])->name('categories.index');
         Route::post('/categories', [AdminPanelController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/categories/{category}', [AdminPanelController::class, 'updateCategory'])->name('categories.update');
         Route::delete('/categories/{category}', [AdminPanelController::class, 'deleteCategory'])->name('categories.destroy');
 
         // Orders
         Route::get('/orders', [AdminPanelController::class, 'orders'])->name('orders.index');
         Route::patch('/orders/{order}', [AdminPanelController::class, 'updateOrder'])->name('orders.update');
+
+        // Revenue
+        Route::get('/revenue', [AdminPanelController::class, 'revenue'])->name('revenue.index');
 
         // Coupons
         Route::get('/coupons', [AdminPanelController::class, 'coupons'])->name('coupons.index');
@@ -49,5 +53,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Customers
         Route::get('/customers', [AdminPanelController::class, 'customers'])->name('customers.index');
+        Route::patch('/customers/{user}/toggle-suspend', [AdminPanelController::class, 'toggleCustomerSuspend'])->name('customers.toggle-suspend');
+
+        // Settings & Maintenance Mode
+        Route::get('/settings', [AdminPanelController::class, 'settings'])->name('settings.index');
+        Route::put('/settings/password', [AdminPanelController::class, 'updateAdminPassword'])->name('settings.password');
+        Route::put('/settings/maintenance', [AdminPanelController::class, 'updateMaintenance'])->name('settings.maintenance');
     });
 });

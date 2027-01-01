@@ -151,3 +151,30 @@
 .ornament-rule::after {
   background: linear-gradient(90deg, #C89B54, transparent);
 }
+
+/* Smooth infinite category marquee (activates when > 6 categories exist) */
+@keyframes categoryMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.category-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: categoryMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.category-marquee-wrap:hover .category-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-marquee-track {
+    animation: none;
+  }
+}

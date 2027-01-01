@@ -97,6 +97,7 @@ export default function ProductDetailPage({
   product,
   user,
   wishlistIds,
+  maintenance,
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
@@ -466,59 +467,71 @@ export default function ProductDetailPage({
                 </div>
               </div>
 
-              {/* Quantity + Dual Action Buttons (fixed crisp 50px height on mobile!) */}
-              <div className="grid grid-cols-[112px_1fr] sm:flex sm:flex-row gap-3 pt-1">
-                <div className="inline-flex items-center justify-between border border-[#DFD2C0] bg-[#FAF7F2] rounded-full px-1.5 h-[50px] sm:w-[116px] shrink-0">
+              {/* Quantity + Dual Action Buttons (replaced by Under Maintenance when active) */}
+              {maintenance?.enabled ? (
+                <div className="pt-1 space-y-3">
+                  <div className="w-full h-[52px] rounded-full bg-[#F5ECDE] border border-[#D8B880] text-[#4E0F1B] text-[12px] font-bold tracking-[0.14em] uppercase flex items-center justify-center gap-2 select-none">
+                    <Lock className="w-4 h-4 text-[#9A7440]" />
+                    <span>Under Maintenance · Ordering Paused</span>
+                  </div>
+                  <div className="rounded-xl bg-[#FDF6EB] border border-[#E6CFA5] px-4 py-3 text-[12.5px] text-[#5C4942] leading-relaxed">
+                    {maintenance.message || 'Website is under maintenance. You can still browse and save items to your wishlist.'}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-[112px_1fr] sm:flex sm:flex-row gap-3 pt-1">
+                  <div className="inline-flex items-center justify-between border border-[#DFD2C0] bg-[#FAF7F2] rounded-full px-1.5 h-[50px] sm:w-[116px] shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      aria-label="Decrease quantity"
+                      className="p-2 hover:text-[#4E0F1B] cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="text-sm font-semibold text-[#1C0E0B] tabular-nums">{qty}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => q + 1)}
+                      aria-label="Increase quantity"
+                      className="p-2 hover:text-[#4E0F1B] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    aria-label="Decrease quantity"
-                    className="p-2 hover:text-[#4E0F1B] cursor-pointer"
+                    onClick={handleAddMain}
+                    className={`h-[50px] sm:flex-1 rounded-full text-[11.5px] font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.2)] whitespace-nowrap ${
+                      addedId === product.id
+                        ? 'bg-[#1D4A34] text-white'
+                        : 'bg-[#4E0F1B] text-[#FAF1E4] hover:bg-[#661626]'
+                    }`}
                   >
-                    <Minus className="w-3.5 h-3.5" />
+                    {addedId === product.id ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        <span>Added to Bag</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-4 h-4 text-[#E8C98F]" />
+                        <span>Add to Bag</span>
+                      </>
+                    )}
                   </button>
-                  <span className="text-sm font-semibold text-[#1C0E0B] tabular-nums">{qty}</span>
+
                   <button
                     type="button"
-                    onClick={() => setQty((q) => q + 1)}
-                    aria-label="Increase quantity"
-                    className="p-2 hover:text-[#4E0F1B] cursor-pointer"
+                    onClick={handleBuyMain}
+                    className="col-span-2 h-[50px] sm:flex-1 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[11.5px] font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:brightness-105 transition-all cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.28)] whitespace-nowrap"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Zap className="w-4 h-4 fill-current" />
+                    <span>Buy Now</span>
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleAddMain}
-                  className={`h-[50px] sm:flex-1 rounded-full text-[11.5px] font-semibold tracking-[0.14em] sm:tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_20px_rgba(78,15,27,0.2)] whitespace-nowrap ${
-                    addedId === product.id
-                      ? 'bg-[#1D4A34] text-white'
-                      : 'bg-[#4E0F1B] text-[#FAF1E4] hover:bg-[#661626]'
-                  }`}
-                >
-                  {addedId === product.id ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>Added to Bag</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-4 h-4 text-[#E8C98F]" />
-                      <span>Add to Bag</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleBuyMain}
-                  className="col-span-2 h-[50px] sm:flex-1 rounded-full bg-gradient-to-r from-[#E4B85B] via-[#F3D792] to-[#E0B152] text-[#1D090B] text-[11.5px] font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 hover:brightness-105 transition-all cursor-pointer shadow-[0_8px_20px_rgba(200,155,84,0.28)] whitespace-nowrap"
-                >
-                  <Zap className="w-4 h-4 fill-current" />
-                  <span>Buy Now</span>
-                </button>
-              </div>
+              )}
 
               {/* Clean Full-Width Pincode Delivery Bar */}
               <div>

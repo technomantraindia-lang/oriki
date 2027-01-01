@@ -44,7 +44,7 @@
             <tr class="hover:bg-[#FCF9F4]">
               <td class="px-5 py-3.5">
                 <div class="flex items-center gap-3.5">
-                  <img src="{{ str_starts_with($product->image, '/images/') ? 'http://localhost:5174'.$product->image : $product->image }}"
+                  <img src="{{ str_starts_with($product->image, 'http') ? $product->image : url($product->image) }}"
                        alt="{{ $product->name }}"
                        onerror="this.style.visibility='hidden'"
                        class="w-11 h-14 rounded-lg object-cover border border-sand bg-[#F3ECE2] shrink-0">
@@ -96,7 +96,9 @@
       </table>
     </div>
     @if($products->hasPages())
-      <div class="px-6 py-4 border-t border-sand">{{ $products->links() }}</div>
+      <div class="px-6 py-4 bg-[#FCF9F4] border-t border-sand">
+        {{ $products->links('admin.pagination') }}
+      </div>
     @endif
   </div>
 @endsection

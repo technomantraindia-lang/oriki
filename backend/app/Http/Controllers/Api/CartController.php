@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -48,6 +49,13 @@ class CartController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        if (Setting::isMaintenanceMode()) {
+            return response()->json([
+                'message' => Setting::maintenanceMessage(),
+                'maintenance_mode' => true,
+            ], 503);
+        }
+
         $data = $request->validate([
             'product_id' => ['required', 'string'],
             'size' => ['nullable', 'string', 'max:16'],
